@@ -56,6 +56,28 @@ or a `BREAKING CHANGE:` footer: a minor version while the plugin is 0.x, a
 major one afterwards. CI checks every pull request title. Never edit a
 `version` by hand: release-please owns it ([docs/releasing.md](docs/releasing.md)).
 
+## Sign off your commits (DCO)
+
+Every commit must certify the [Developer Certificate of Origin](https://developercertificate.org):
+that you wrote it, or otherwise have the right to submit it under the
+project's license. Sign off with `-s`, which adds a `Signed-off-by` line with
+your name and email:
+
+```bash
+git commit -s -m "fix(dotnet): handle an empty solution"
+```
+
+The `DCO` check fails a pull request with an unsigned commit. To sign off
+the commits of a branch already pushed:
+
+```bash
+git rebase --signoff origin/main
+git push --force-with-lease
+```
+
+Commits made by the project's GitHub Apps (Renovate, release-please) are
+exempt; merges made in GitHub's interface are signed off by GitHub.
+
 ## Pull requests
 
 1. Branch from `main`.
