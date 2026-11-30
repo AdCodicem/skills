@@ -48,6 +48,21 @@ def _add(archive: zipfile.ZipFile, arcname: str, data: bytes, executable: bool =
     archive.writestr(info, data)
 
 
+LICENSE_NAMES = ("LICENSE", "LICENSE.md", "LICENSE.txt", "COPYING")
+
+
+def find_license(start: Path) -> Path | None:
+    """The license that covers `start`: the nearest one in it or a parent folder,
+    up to the marketplace root (the folder holding .claude-plugin/marketplace.json)."""
+    for folder in (start, *start.parents):
+        for name in LICENSE_NAMES:
+            if (folder / name).is_file():
+                return folder / name
+        if (folder / ".claude-plugin" / "marketplace.json").is_file():
+            return None
+    return None
+
+
 def package_skill(skill: Skill, out_dir: Path) -> Path:
     """Write `<out_dir>/<package-name>.zip` and return its path."""
     pkg = skill.package_name
@@ -60,6 +75,11 @@ def package_skill(skill: Skill, out_dir: Path) -> Path:
                 continue
             executable = file.suffix in {".py", ".sh"} or bool(file.stat().st_mode & 0o111)
             _add(archive, f"{pkg}/{rel}", file.read_bytes(), executable)
+        # The released zip carries its license (OSPS-LE-03.02), unless the skill
+        # ships its own.
+        license_file = find_license(skill.path)
+        if license_file and not (skill.path / license_file.name).is_file():
+            _add(archive, f"{pkg}/{license_file.name}", license_file.read_bytes())
     return target
 
 
