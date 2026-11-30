@@ -291,9 +291,7 @@ def detect_workflows(root: Path) -> list[dict]:
                 "unpinned_actions": len(
                     re.findall(r"uses:\s*['\"]?[\w.-]+/[\w./-]+@(?![0-9a-f]{40})", text)
                 ),
-                "registry_logins": sorted(
-                    {name.upper() for name in REGISTRY_LOGIN.findall(text)}
-                ),
+                "registry_logins": sorted({name.upper() for name in REGISTRY_LOGIN.findall(text)}),
                 "trusted_publishing": sorted(
                     registry
                     for registry, pattern in TRUSTED_PUBLISHING.items()
