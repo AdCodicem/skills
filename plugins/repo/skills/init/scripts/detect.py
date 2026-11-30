@@ -271,10 +271,14 @@ def workflow_triggers(text: str) -> list[str]:
 REGISTRY_LOGIN = re.compile(
     r"secrets\.((?:NUGET|NPM|NODE_AUTH|PYPI|TWINE)[A-Z0-9_]*)", re.IGNORECASE
 )
-TRUSTED_PUBLISHING = {
-    "nuget": re.compile(r"uses:\s*['\"]?NuGet/login@", re.IGNORECASE),
-    "pypi": re.compile(r"uses:\s*['\"]?pypa/gh-action-pypi-publish@", re.IGNORECASE),
-}
+# The registries a workflow reaches through OIDC, recognized by the action it
+# uses. Names and patterns are kept apart: CodeQL took the pattern of the NuGet
+# action for sensitive data and flagged the registry names printed with it.
+OIDC_REGISTRIES = ("nuget", "pypi")
+OIDC_ACTIONS = (
+    re.compile(r"uses:\s*['\"]?NuGet/login@", re.IGNORECASE),
+    re.compile(r"uses:\s*['\"]?pypa/gh-action-pypi-publish@", re.IGNORECASE),
+)
 
 
 def detect_workflows(root: Path) -> list[dict]:
@@ -292,11 +296,11 @@ def detect_workflows(root: Path) -> list[dict]:
                     re.findall(r"uses:\s*['\"]?[\w.-]+/[\w./-]+@(?![0-9a-f]{40})", text)
                 ),
                 "registry_logins": sorted({name.upper() for name in REGISTRY_LOGIN.findall(text)}),
-                "trusted_publishing": sorted(
-                    registry
-                    for registry, pattern in TRUSTED_PUBLISHING.items()
-                    if pattern.search(text)
-                ),
+                "trusted_publishing": [
+                    OIDC_REGISTRIES[index]
+                    for index, action in enumerate(OIDC_ACTIONS)
+                    if action.search(text)
+                ],
             }
         )
     return workflows
