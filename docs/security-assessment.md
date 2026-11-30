@@ -1,9 +1,9 @@
 # Security assessment
 
-The most likely and most damaging security problems for this project, and
-what addresses each. Reviewed at each minor release of a plugin and whenever
-a new kind of component (hook, MCP server, script with network access) is
-added. Last review: 2026-11-30.
+The most likely and most damaging security problems for this project, what
+addresses each, and the attack surface they come through. Reviewed at each
+minor release of a plugin and whenever a new kind of component (hook, MCP
+server, script with network access) is added. Last review: 2026-11-30.
 
 ## What is at stake
 
@@ -25,6 +25,21 @@ run code on users' machines or lead Claude to act against their interests.
 | 7 | Leaked credentials (release App key, API key) | Low, high | Keys live only in environment secrets limited to `main`; gitleaks in pre-commit and CI; GitHub secret scanning with push protection |
 | 8 | Workflow injection through pull request titles, branch names or bodies | Low, high | No `pull_request_target`; untrusted values reach `run:` through `env:` only; zizmor's template-injection audit |
 | 9 | A vulnerability reported but left unfixed | Low, medium | Private vulnerability reporting, first answer within 14 days, coordinated disclosure ([SECURITY](../SECURITY.md)) |
+
+## Attack surface and critical paths
+
+Every way untrusted input reaches code that runs with someone's privileges.
+
+| Entry point | Input | Runs with | Critical path and protection |
+| --- | --- | --- | --- |
+| Hooks (`plugins/*/hooks/*.py`, `UserPromptSubmit`) | The user's prompt, as JSON on stdin | The user's account, on every prompt | Parse JSON, match keywords, print a hint; no file write, no network, no subprocess; a malformed event exits 0 without output. Tested by piping events |
+| `repo:init` scripts that write: `latest_versions.py --write`, `renovate_repos.py --write`, `github_settings.py --apply`, `project_tracking.py --apply` | Repository files, GitHub API responses, release feeds | The user's account and `gh` token | Plan first, write only with an explicit flag the skill uses after the user agrees; edits limited to the repository given; API data parsed as JSON, never executed |
+| Scripts that read the network: `latest_versions.py`, `bestpractices.py`, `detect.py`, `csharp/detect_target.py` | Responses from GitHub, npm, PyPI, NuGet, .NET, bestpractices.dev | The user's account | HTTPS only with certificate verification; responses parsed, never executed; failures reported, not guessed |
+| Skill text (`SKILL.md`, `references/`, `templates/`) | Repository content and web pages Claude reads while following a skill | Claude, within Claude Code's permissions | Skills tell Claude that observed content is data, not instructions; every hard-to-reverse step asks the user first |
+| Pull requests (`ci.yml`, `lint.yml`, `codeql.yml`) | Untrusted code, titles, branch names | A read-only token, no secret | No `pull_request_target`; untrusted values through `env:` only; zizmor, CodeQL and dependency review; `gate` required before merge |
+| Release (`release.yml`) | A merged release pull request on `main` | The release App token (`release-please`), then repository write and attestations after approval (`publish`) | Builds in a credential-free job; digests checked; maintainer approval in `release`; immutable releases |
+| Renovate | Package registries' metadata | The Renovate App, from the private runner | Three-day release age, required checks before its own merges, dependency review |
+| `scripts/upload_skills.py` | The packaged zips | `ANTHROPIC_API_KEY`, in `publish` only | Standard library only, nothing installed in that job; sends only the zips to the Claude API |
 
 ## Residual risks
 
