@@ -17,7 +17,7 @@ says who can change what, and how decisions are made.
 | Repository administration, rulesets, settings | @AdCodicem (2FA enabled) |
 | `release` environment (publishing approval, `ANTHROPIC_API_KEY` when set) | @AdCodicem, the only required reviewer |
 | `release-please` environment (`RELEASE_APP_PRIVATE_KEY`) | GitHub Actions jobs on `main`; the key is managed by @AdCodicem |
-| Release GitHub App, ID 5953677 (opens release pull requests, creates tags and draft releases) | Installed on this repository, owned by @AdCodicem |
+| Release GitHub App, ID 5993342, shared by the account's releasing repositories (opens release pull requests, creates tags and draft releases) | Installed on this repository, owned by @AdCodicem |
 | Renovate GitHub App, ID 5953776 (opens and merges dependency updates) | Installed on this repository, owned by @AdCodicem; its key lives in the private [`AdCodicem/renovate`](https://github.com/AdCodicem/renovate) runner |
 | Private vulnerability reports and security advisories | @AdCodicem |
 
@@ -48,7 +48,9 @@ permissions they use, installed only on the repositories they serve.
 - **Rotation**: GitHub App private keys and API keys are rotated every
   12 months, and at once when a leak is suspected, a person with access
   leaves, or GitHub reports a compromise: generate the new key, update the
-  environment secret, run the workflow, then delete the old key.
+  environment secret, run the workflow, then delete the old key. The release
+  App is shared by the account's releasing repositories: its new key goes into
+  each one's environment before the old key is deleted.
 
 ## Decisions
 
