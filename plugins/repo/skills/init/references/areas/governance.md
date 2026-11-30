@@ -28,8 +28,9 @@ Templates: `templates/core/` (`LICENSE`, `README.md`, `CONTRIBUTING.md`,
 ## OSPS Baseline level 2 (when the badge aims at it)
 
 - **GOVERNANCE.md** (`templates/core/GOVERNANCE.md`): members, roles and who
-  has access to each sensitive resource (admin, environments, GitHub Apps,
-  vulnerability reports).
+  has access to each sensitive resource (admin, environments, GitHub Apps
+  named with their App ID, vulnerability reports); `/repo:compliance` checks
+  it against the repository's settings.
 - **docs/security-assessment.md** (`templates/core/docs/security-assessment.md`):
   the threats specific to the software, on top of the template's repository
   threats, and their controls.

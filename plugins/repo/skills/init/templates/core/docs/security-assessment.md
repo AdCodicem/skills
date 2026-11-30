@@ -21,6 +21,17 @@ attacker would gain by compromising it.}}
 | 6 | A vulnerability reported but left unfixed | Low, medium | Private vulnerability reporting, 14-day first answer, 90-day coordinated disclosure (SECURITY.md) |
 | 7 | {{Threats specific to the software: input parsing, authentication, injection, deserialization, ...}} | {{...}} | {{Validation, tests, analyzers, design choices}} |
 
+## Attack surface and critical paths
+
+Every way untrusted input reaches code that runs with someone's privileges.
+
+| Entry point | Input | Runs with | Critical path and protection |
+| --- | --- | --- | --- |
+| {{The software's own entry points: public API, CLI arguments, files it parses, network requests it serves or makes}} | {{What an attacker controls}} | {{Whose privileges}} | {{Validation, tests, analyzers that cover it}} |
+| Pull requests (`ci.yml`, `lint.yml`, `codeql.yml`) | Untrusted code, titles, branch names | A read-only token, no secret | No `pull_request_target`; untrusted values through `env:` only; zizmor, CodeQL and dependency review; `gate` required before merge |
+| Release (`release.yml`) | A dispatch on `main` | The release App and registries' OIDC, after approval | Builds in a credential-free job; digests checked; approval in `release`; attestations; immutable releases |
+| Renovate | Package registries' metadata | The Renovate App | Three-day release age, required checks before its merges, dependency review |
+
 ## Residual risks
 
 - {{What remains, for example: a solo maintainer reviews their own changes.}}
