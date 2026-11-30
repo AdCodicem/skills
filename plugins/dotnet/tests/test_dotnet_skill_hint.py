@@ -54,6 +54,9 @@ def event(prompt: str, cwd: Path | str = "") -> dict:
         ("Évite la primitive obsession dans ce code C#", {"value-objects"}),
         ("Add a Postgres and Redis to the AppHost of this solution", {"aspire"}),
         ("Ajoute Aspire à cette solution", {"aspire"}),
+        ("Create a new .NET web API solution for orders", {"solution"}),
+        ("Initialise une solution .NET à l'état de l'art", {"solution"}),
+        ("Replace MediatR in our .NET solution with plain handlers", {"solution"}),
     ],
 )
 def test_dotnet_prompts_get_matching_skills(tmp_path: Path, prompt: str, expected: set) -> None:
@@ -137,3 +140,10 @@ def test_hook_command_finds_a_working_python(tmp_path: Path) -> None:
     )
     assert result.returncode == 0
     assert "dotnet:csharp" in result.stdout
+
+
+def test_architecture_test_prompts_do_not_name_solution(tmp_path: Path) -> None:
+    prompt = "Add architecture tests with ArchUnitNET to this C# project"
+    text = context(run_hook(event(prompt, tmp_path)))
+    assert "- dotnet:testing:" in text
+    assert "- dotnet:solution:" not in text

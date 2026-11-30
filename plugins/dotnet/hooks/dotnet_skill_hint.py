@@ -69,6 +69,14 @@ SKILLS = {
         "Aspire AppHost, ServiceDefaults, local databases, caches, identity, brokers, publish",
         r"aspire|apphost|service\s?defaults",
     ),
+    "solution": (
+        "creating or updating a whole solution: architecture, CQRS, project setup by tier",
+        r"new (?:\.net |dotnet |c# )?(?:solution|project|web ?api|service|worker|library|cli)|"
+        r"scaffold|bootstrap|initiali[sz]e|state of the art|[ée]tat de l'art|nouvelle solution|"
+        r"clean architecture|modular monolith|vertical slices?|architecture(?! test)|cqrs|"
+        r"mediatr|automapper|masstransit|wolverine|worker service|audit (?:this|the|my|our) "
+        r"(?:\.net |dotnet )?solution",
+    ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",
         r"upgrad|migrat|retarget|move (?:to|from) \.?net|passe[rz]? (?:en|à)|mont[ée]e de version",
