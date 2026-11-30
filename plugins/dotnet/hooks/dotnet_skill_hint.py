@@ -48,6 +48,11 @@ SKILLS = {
         r"csproj|\.props|global\.json|nuget|nu\d{4}|dotnet (?:run|test|build|tool|new|sln|package)|"
         r"slnx?|msbuild|xunit|mstest|nunit|testing\.platform|script|dnx|analy[sz]er",
     ),
+    "testing": (
+        "writing or setting up unit, integration, mutation and architecture tests",
+        r"\btest|mock|substitut|\bstub|fake\s?time|stryker|mutation|testcontainers|wiremock|"
+        r"respawn|assertion|archunit|coverage|xunit|nunit|mstest|bogus",
+    ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",
         r"upgrad|migrat|retarget|move (?:to|from) \.?net|passe[rz]? (?:en|à)|mont[ée]e de version",
