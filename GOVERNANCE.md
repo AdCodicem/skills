@@ -17,8 +17,8 @@ says who can change what, and how decisions are made.
 | Repository administration, rulesets, settings | @AdCodicem (2FA enabled) |
 | `release` environment (publishing approval, `ANTHROPIC_API_KEY` when set) | @AdCodicem, the only required reviewer |
 | `release-please` environment (`RELEASE_APP_PRIVATE_KEY`) | GitHub Actions jobs on `main`; the key is managed by @AdCodicem |
-| Release GitHub App (opens release pull requests, creates tags and draft releases) | Installed on this repository, owned by @AdCodicem |
-| Renovate GitHub App (opens and merges dependency updates) | Installed on this repository, owned by @AdCodicem; its key lives in the private [`AdCodicem/renovate`](https://github.com/AdCodicem/renovate) runner |
+| Release GitHub App, ID 5953677 (opens release pull requests, creates tags and draft releases) | Installed on this repository, owned by @AdCodicem |
+| Renovate GitHub App, ID 5953776 (opens and merges dependency updates) | Installed on this repository, owned by @AdCodicem; its key lives in the private [`AdCodicem/renovate`](https://github.com/AdCodicem/renovate) runner |
 | Private vulnerability reports and security advisories | @AdCodicem |
 
 No other person has write access. Access is reviewed when this page changes.
