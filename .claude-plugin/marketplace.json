@@ -34,6 +34,20 @@
         "security",
         "iac"
       ]
+    },
+    {
+      "name": "security",
+      "source": "./plugins/security",
+      "description": "Audit and harden an application and its runtime against OWASP ASVS 5.0, the OWASP Top 10:2025, the API Security Top 10 and CIS benchmarks: a language-agnostic core with a .NET module, a gap plan per standard, and fixes applied only with your approval.",
+      "category": "security",
+      "tags": [
+        "security",
+        "owasp",
+        "asvs",
+        "hardening",
+        "threat-modeling",
+        "dotnet"
+      ]
     }
   ]
 }

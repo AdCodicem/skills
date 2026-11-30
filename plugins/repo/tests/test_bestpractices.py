@@ -61,7 +61,8 @@ baseline-2:
       category: MUST
       description: Releases have unique versions.
 """
-PROJECT = {"id": 7, "contribution_status": "Met", "osps_ac_01_01_status": "Unmet"}
+# The project JSON names OSPS criteria by their ID (OSPS-AC-01.01).
+PROJECT = {"id": 7, "contribution_status": "Met", "OSPS-AC-01.01_status": "Unmet"}
 
 
 def fake(url: str) -> str:
@@ -150,3 +151,13 @@ def test_unreadable_project_exits_2(capsys):
 
     assert bp.main(["--project", "7", "--section", "passing", "--unanswered"], broken) == 2
     assert "offline" in capsys.readouterr().err
+
+
+def test_osps_ids_map_to_the_project_keys(capsys):
+    assert bp.osps_id("osps_ac_01_01") == "OSPS-AC-01.01"
+    assert bp.osps_id("description_good") == "description_good"
+    assert (
+        bp.main(["--project", "7", "--section", "baseline-1", "--unanswered", "--json"], fake) == 0
+    )
+    rows = json.loads(capsys.readouterr().out)
+    assert [(r["criterion"], r["current"]) for r in rows] == [("osps_ac_03_01", "?")]
