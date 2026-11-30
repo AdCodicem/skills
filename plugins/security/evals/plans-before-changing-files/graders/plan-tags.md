@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '\b(add|change)\b'
+pattern: '\[(add|change)\]'
 flags: i
 target: last_message
 ---

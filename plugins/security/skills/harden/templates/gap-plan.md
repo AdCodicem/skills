@@ -18,15 +18,16 @@ Detection: `scripts/detect.py` on {{date}}; ecosystems {{ecosystems}}.
 
 ## Gaps by area
 
-Severity: critical, high, medium, low, info. Status: add, change, ok.
+Severity: critical, high, medium, low, info. Status, always in brackets:
+`[add]`, `[change]`, `[ok]`.
 
 ### {{Area}}
 
 | Status | Severity | Gap | Requirement | Evidence | Fix |
 | --- | --- | --- | --- | --- | --- |
-| change | high | {{what is wrong}} | ASVS 5.0 {{Vx}}; {{A0x:2025}}; {{APIx:2023}} | `{{file}}:{{line}}` | {{what will change, and how to roll it back}} |
-| add | medium | {{missing control}} | {{requirement}} | {{where it should be}} | {{fix}} |
-| ok | — | {{control in place}} | {{requirement}} | `{{file}}` | — |
+| [change] | high | {{what is wrong}} | ASVS 5.0 {{Vx}}; {{A0x:2025}}; {{APIx:2023}} | `{{file}}:{{line}}` | {{what will change, and how to roll it back}} |
+| [add] | medium | {{missing control}} | {{requirement}} | {{where it should be}} | {{fix}} |
+| [ok] | — | {{control in place}} | {{requirement}} | `{{file}}` | — |
 
 Commit: `{{type}}({{scope}}): {{subject}}`
 

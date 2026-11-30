@@ -24,15 +24,14 @@ verified.
 | Concern | Owner | This skill |
 | --- | --- | --- |
 | Application code and configuration, authentication and authorization, secrets handling, HTTP headers and CORS, logging and redaction, containers at runtime, deployment hardening, threat model | **this skill** | Audits and fixes |
-| Repository settings (rulesets, secret scanning, push protection, private vulnerability reporting), CI code scanning (CodeQL, Semgrep), Scorecard, SLSA attestations, image build and SBOM, Renovate, NuGet/npm/PyPI publishing, action pinning | **`/repo:init`** | **Verifies only**; reports gaps as "run `/repo:init` (area)", never edits those files or settings itself |
+| Repository settings (rulesets, secret scanning, push protection, private vulnerability reporting), CI code scanning (CodeQL, Semgrep), container image scanning in CI, Scorecard, SLSA attestations, image build and SBOM, Renovate, NuGet/npm/PyPI publishing, action pinning, build settings such as the .NET security analyzers (`AnalysisModeSecurity`) and NuGet audit | **`/repo:init`** | **Verifies only**; reports gaps as "run `/repo:init` (area)", never edits those files or settings itself |
 | Writing new ASP.NET Core endpoints and middleware | `dotnet:aspnetcore` | Uses it for .NET fixes when it is installed |
 | Finding exploitable vulnerabilities in code paths | a vulnerability scanner (CodeQL, Semgrep, a security review) | Out of scope; recommend one when the user asks for "find vulnerabilities" |
 
 Never call `gh api` to change repository settings, and never edit
-`.github/workflows/` for anything `/repo:init` owns. The one workflow change
-this skill makes is the container image scan of the
-[containers](references/areas/containers.md) area, written to `/repo:init`'s
-CI rules (one job behind `gate`, actions pinned by full SHA).
+`.github/workflows/`, `Directory.Build.props` build settings or other files
+`/repo:init` owns: list the gap under **Verify with /repo:init** with the area
+to run.
 
 ## Workflow
 
@@ -89,8 +88,9 @@ decides which areas matter most and which checks of the level are in scope
 ### 4. Plan
 
 Produce a gap list grouped by area, in the format of
-[templates/gap-plan.md](templates/gap-plan.md). Each item is tagged **add**,
-**change** or **ok**, carries the requirement it comes from (ASVS 5.0 chapter,
+[templates/gap-plan.md](templates/gap-plan.md). Each item starts with its tag
+in brackets, `[add]`, `[change]` or `[ok]` (also when the plan is shown as
+plain text in the conversation), carries the requirement it comes from (ASVS 5.0 chapter,
 Top 10:2025 category, API Top 10 2023 risk, CIS benchmark), the evidence
 (file and line), the severity, and the fix proposed. Items `/repo:init` owns
 are listed under **Verify with /repo:init** with the area to run. Show what
@@ -105,7 +105,7 @@ authentication or deployment can lock users out or break production.
 
 Apply the approved areas in this order, one commit per area with a
 Conventional Commit message (`fix(auth): validate the JWT audience`,
-`feat(api): add a rate limiter`, `build: turn on the security analyzers`,
+`feat(api): add a rate limiter`, `fix(docker): run the image as a non-root user`,
 `docs(security): add the threat model`):
 
 1. threat model document (standard tier and up)
@@ -134,12 +134,13 @@ reason:
 
 - `python3 scripts/detect.py --root <application>` again: the findings that
   were fixed are gone, none was added;
-- the build with the security analyzers as errors, and the tests;
+- the build (with the security analyzers as errors when `/repo:init` turned
+  them on) and the tests;
 - the ecosystem's own checks (the module's **Verify** section);
 - the area checks that need a running application (headers, CORS, rate limit,
   error responses), against a local run when possible;
-- the container image scan, and `docker run --read-only` or the equivalent for
-  the read-only filesystem.
+- `docker run --read-only` or the equivalent for the read-only filesystem,
+  and a local image scan when a pinned scanner is installed.
 
 ### 7. Hand over
 

@@ -114,17 +114,24 @@ query from another tenant returns nothing.
   Core 10 (`builder.Services.AddValidation()`); FluentValidation or the
   framework's validation for richer rules.
 - **Strict JSON** (.NET 10): `JsonSerializerOptions.Strict` is a read-only
-  preset that disallows unmapped members and duplicate properties and keeps
-  case-sensitive binding
+  preset that disallows unmapped members (`JsonUnmappedMemberHandling.Disallow`)
+  and duplicate properties (`AllowDuplicateProperties = false`), keeps
+  case-sensitive binding, and turns on `RespectNullableAnnotations` and
+  `RespectRequiredConstructorParameters` (a `null` for a non-nullable property
+  or a missing constructor parameter is rejected)
   ([what's new](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-10/libraries#strict-json-serialization-options)).
   The HTTP options start from the web defaults (case-insensitive): copy the
-  settings onto them, after checking clients send no extra properties:
+  settings onto them, after checking clients send no extra properties and no
+  `null` for non-nullable members:
 
   ```csharp
   builder.Services.ConfigureHttpJsonOptions(o =>
   {
       o.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
       o.SerializerOptions.AllowDuplicateProperties = false;
+      o.SerializerOptions.PropertyNameCaseInsensitive = false;
+      o.SerializerOptions.RespectNullableAnnotations = true;
+      o.SerializerOptions.RespectRequiredConstructorParameters = true;
   });
   ```
 
@@ -200,7 +207,9 @@ query from another tenant returns nothing.
 - **Redaction**: classify data with `DataClassification` attributes from
   `Microsoft.Extensions.Compliance.Classification`, register redactors with
   `builder.Services.AddRedaction(...)` (`Microsoft.Extensions.Compliance.Redaction`:
-  `ErasingRedactor`, `HmacRedactor` for correlatable pseudonyms) and enable
+  `ErasingRedactor`; `HmacRedactor` for correlatable pseudonyms is
+  experimental, diagnostic EXTEXP0002, so suppress that warning with a comment
+  saying why or use a stable redactor) and enable
   them in logging with `builder.Logging.EnableRedaction()`
   (`Microsoft.Extensions.Telemetry`); HTTP logging uses
   `AddHttpLoggingRedaction`
@@ -264,8 +273,9 @@ query from another tenant returns nothing.
 ### Deployment and runtime
 
 - **Forwarded headers**: enable only behind a proxy, with the proxy's
-  network in `KnownIPNetworks` (.NET 10; `KnownNetworks` is obsolete,
-  ASPDEPR005) or its addresses in `KnownProxies`, before `UseHsts` and
+  network in `KnownIPNetworks` (.NET 10 and later, where `KnownNetworks` is
+  obsolete, ASPDEPR005; on .NET 8 and 9 `KnownNetworks` is the right
+  property) or its addresses in `KnownProxies`, before `UseHsts` and
   authentication:
 
   ```csharp
@@ -292,6 +302,9 @@ query from another tenant returns nothing.
 
 ### Dependencies and build (verify only, `/repo:init` owns them)
 
+Never edit these files; report each gap under **Verify with /repo:init**
+(.NET module).
+
 - `<AnalysisModeSecurity>All</AnalysisModeSecurity>` with warnings as errors
   in `Directory.Build.props`: the CA5xxx security rules fail the build.
 - NuGet audit on (`NuGetAudit` not `false`; `NuGetAuditMode` `all` is the
@@ -301,7 +314,7 @@ query from another tenant returns nothing.
 ## Verify
 
 ```bash
-dotnet build -warnaserror            # with AnalysisModeSecurity on
+dotnet build -warnaserror            # security rules apply when /repo:init turned them on
 dotnet test
 dotnet list package --vulnerable --include-transitive
 ```

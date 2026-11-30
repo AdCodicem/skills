@@ -134,6 +134,49 @@ def test_secret_values_are_never_printed(tmp_path):
     assert sample["sample_file"] is True
 
 
+def test_secrets_in_compose_lists_and_single_line_json(tmp_path):
+    secret = "Pg-Pa55word-xyz"
+    key = "k3y-Value-0123456789"
+    write(
+        tmp_path / "compose.yaml",
+        "services:\n  db:\n    environment:\n"
+        f"      - POSTGRES_PASSWORD={secret}\n"
+        "      - POSTGRES_USER=app\n"
+        "      - API_TOKEN=${API_TOKEN}\n",
+    )
+    write(
+        tmp_path / "appsettings.Production.json",
+        '{ "Jwt": { "SigningKey": "' + key + '", "Issuer": "https://idp" } }\n',
+    )
+    result = detect.detect(tmp_path)
+    output = json.dumps(result)
+    assert secret not in output and key not in output
+    found = {(s["file"], s.get("key")) for s in result["secrets"]}
+    assert ("compose.yaml", "POSTGRES_PASSWORD") in found
+    assert ("appsettings.Production.json", "SigningKey") in found
+    assert ("compose.yaml", "API_TOKEN") not in found
+    assert ("compose.yaml", "POSTGRES_USER") not in found
+
+
+def test_malformed_package_json_is_skipped(tmp_path):
+    write(tmp_path / "a/package.json", "[]")
+    write(tmp_path / "b/package.json", json.dumps({"dependencies": None, "devDependencies": []}))
+    write(tmp_path / "c/package.json", "{not json")
+    write(tmp_path / "d/package.json", json.dumps({"dependencies": {"express": "^5"}}))
+    node = detect.detect(tmp_path)["ecosystems"]["node"]
+    assert node["frameworks"] == ["express"]
+    assert len(node["markers"]) == 4
+
+
+def test_obsolete_known_networks_only_flagged_from_net10(tmp_path):
+    code = 'options.KnownNetworks.Add(new IPNetwork(IPAddress.Parse("10.0.0.0"), 8));\n'
+    write(tmp_path / "old/Old.csproj", WEB_PROJECT.replace("net10.0", "net9.0"))
+    write(tmp_path / "old/Program.cs", code)
+    assert "forwarded-headers-obsolete-known-networks" not in rules(detect.detect(tmp_path))
+    write(tmp_path / "new/New.csproj", WEB_PROJECT)
+    assert "forwarded-headers-obsolete-known-networks" in rules(detect.detect(tmp_path))
+
+
 def test_dockerfile_user_follows_stage_chain(tmp_path):
     write(
         tmp_path / "src/Api/Dockerfile",

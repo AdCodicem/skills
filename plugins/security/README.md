@@ -13,7 +13,7 @@ changes nothing before you approve an area.
   cryptography, HTTP security headers and CORS, error handling and logging
   (redaction, security events), dependencies and licenses (verified only),
   containers (non-root, chiseled or distroless, read-only filesystem,
-  capabilities, image scanning with pinned tools), deployment and runtime
+  capabilities; the CI image scan is verified), deployment and runtime
   (TLS, forwarded headers, network policy, least-privilege identities), data
   protection, rate limiting and abuse, file upload, SSRF.
 - **Adaptive**: detects the stack, containers, infrastructure as code,
@@ -21,8 +21,9 @@ changes nothing before you approve an area.
   exposure, data sensitivity, an ASVS level (L1, L2, L3) and a tier (minimal,
   standard, complete); stays cloud-agnostic, with per-cloud secret stores.
 - **Boundary with [`/repo:init`](../repo/README.md)**: `/repo:init` owns the
-  repository, its GitHub settings, CI code scanning, Scorecard, SLSA
-  attestations, Renovate and the build supply chain. This plugin only verifies
+  repository, its GitHub settings, CI code and image scanning, Scorecard, SLSA
+  attestations, Renovate, build settings (such as the .NET security analyzers)
+  and the build supply chain. This plugin only verifies
   those items and points to `/repo:init`; it never changes repository
   settings.
 
@@ -66,8 +67,8 @@ What happens:
    its fix; `/repo:init` items listed separately. Nothing is written before
    you choose the areas.
 5. The fixes, area by area, one Conventional Commit each, with tests.
-6. Verification: detection again, build with security analyzers, tests,
-   header and authentication checks, image scan.
+6. Verification: detection again, build and tests,
+   header and authentication checks, read-only container run.
 7. The manual steps (secret rotation, identity provider settings, cloud
    permissions) and the accepted risks.
 

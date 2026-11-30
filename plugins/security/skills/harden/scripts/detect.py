@@ -243,8 +243,12 @@ LOCK_FILES = {"package-lock.json", "packages.lock.json", "pnpm-lock.yaml", "yarn
 SOURCE_SUFFIXES = {".cs", ".js", ".mjs", ".cjs", ".ts", ".py", ".go", ".java", ".kt", ".rb", ".php"}
 KEY_FILE_SUFFIXES = {".pfx", ".p12", ".pem", ".key", ".jks", ".keystore"}
 KEY_FILE_NAMES = {"id_rsa", "id_ed25519", "id_ecdsa"}
-JSON_OR_YAML_PAIR = re.compile(
-    r"""^\s*["']?(?P<key>[\w.:-]+)["']?\s*[:=]\s*["']?(?P<value>[^"'#,\s][^"'#,]*?)["']?\s*,?\s*$"""
+# A key and its value, anywhere on a line: `key: value`, `key=value`, a YAML or
+# compose list item (`- KEY=value`), or one pair of a single-line JSON object
+# (`"Jwt": { "SigningKey": "..." }`).
+SECRET_PAIR = re.compile(
+    r"""(?:^|[\s{,\[])-?\s*["']?(?P<key>[A-Za-z_][\w.:-]*)["']?\s*[:=]\s*"""
+    r"""(?:"(?P<dq>[^"]*)"|'(?P<sq>[^']*)'|(?P<bare>[^\s"',{}\[\]#][^\s"',#\]]*))"""
 )
 
 # --------------------------------------------------------------------------
@@ -402,6 +406,11 @@ def detect_dotnet(report: Report) -> dict | None:
                 if re.search(pattern, text):
                     _add(signals, signal, rel)
             report.scan_patterns(path, text, DOTNET_FINDINGS)
+    if not _targets_net10_or_later(frameworks):
+        # KnownIPNetworks, the replacement, only exists from .NET 10.
+        report.findings = [
+            f for f in report.findings if f["rule"] != "forwarded-headers-obsolete-known-networks"
+        ]
     if "jwt-bearer" in signals and not _audience_configured(report):
         for rel in signals["jwt-bearer"]:
             report.finding(
@@ -430,6 +439,15 @@ def detect_dotnet(report: Report) -> dict | None:
     return info
 
 
+def _targets_net10_or_later(frameworks: set[str]) -> bool:
+    """True when one target framework is net10.0 or later (net10.0, net11.0-windows...)."""
+    for tfm in frameworks:
+        match = re.match(r"net(\d+)\.\d", tfm)
+        if match and int(match.group(1)) >= 10:
+            return True
+    return False
+
+
 def _audience_configured(report: Report) -> bool:
     """True when an audience is set in C# or in an appsettings file."""
     pattern = re.compile(r"\b(?:Valid)?Audiences?\b[\"']?\s*[:=]")
@@ -455,7 +473,13 @@ def detect_node(report: Report) -> dict | None:
             package = json.loads(_read(path) or "{}")
         except json.JSONDecodeError:
             continue
-        names = {*package.get("dependencies", {}), *package.get("devDependencies", {})}
+        if not isinstance(package, dict):
+            continue
+        names: set[str] = set()
+        for field in ("dependencies", "devDependencies"):
+            section = package.get(field)
+            if isinstance(section, dict):
+                names.update(k for k in section if isinstance(k, str))
         frameworks |= names & NODE_FRAMEWORKS
         security |= names & NODE_SECURITY_PACKAGES
     return {
@@ -700,18 +724,27 @@ def detect_secrets(report: Report) -> None:
             continue
         sample = bool(SAMPLE_FILE.search(path.name))
         for number, line in enumerate(text.splitlines(), start=1):
-            pair = JSON_OR_YAML_PAIR.match(line)
-            if not pair or number in lines_found:
+            if number in lines_found:
                 continue
-            key, value = pair.group("key"), pair.group("value").strip()
-            if not SECRET_KEY_NAME.search(key) or NOT_SECRET_KEY.search(key):
-                continue
-            if PLACEHOLDER.search(value) or NOT_SECRET_VALUE.search(value):
-                continue
-            item = {"kind": "literal-value", "file": rel, "line": number, "key": key}
-            if sample:
-                item["sample_file"] = True
-            report.secrets.append(item)
+            keys_on_line: set[str] = set()
+            for pair in SECRET_PAIR.finditer(line):
+                key = pair.group("key")
+                value = next(
+                    (pair.group(g) for g in ("dq", "sq", "bare") if pair.group(g) is not None), ""
+                ).strip()
+                if pair.group("bare") is not None:
+                    value = value.rstrip("}")
+                if key in keys_on_line or not SECRET_KEY_NAME.search(key):
+                    continue
+                if NOT_SECRET_KEY.search(key):
+                    continue
+                if PLACEHOLDER.search(value) or NOT_SECRET_VALUE.search(value):
+                    continue
+                keys_on_line.add(key)
+                item = {"kind": "literal-value", "file": rel, "line": number, "key": key}
+                if sample:
+                    item["sample_file"] = True
+                report.secrets.append(item)
 
 
 # --------------------------------------------------------------------------

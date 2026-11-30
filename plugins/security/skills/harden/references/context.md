@@ -27,7 +27,8 @@ lateral movement starts from inside. It lowers the abuse and headers bar.
 
 ASVS 5.0 defines three levels, each a superset of the one below: L1 is the
 minimum (about 20% of the requirements), L2 is what "most applications should
-be striving to achieve" (about 50% more), L3 adds the rest for applications
+be striving to achieve" (it adds about 50% of the requirements, about 70% in
+total), L3 adds the remaining 30% for applications
 that must demonstrate the highest level
 ([What is the ASVS](https://github.com/OWASP/ASVS/blob/master/5.0/en/0x03-What-is-the-ASVS.md)).
 
@@ -50,8 +51,8 @@ held to. Default the tier from the level and let the user override it.
 | Tier | Default for | Delivers |
 | --- | --- | --- |
 | Minimal | L1 | The STRIDE pass in the plan only (no document), the critical and high gaps of each area, the fixes with their tests |
-| Standard | L2 | Minimal, plus `docs/security/threat-model.md`, every gap of the level, the security analyzers as errors, the image scan, security event logging, a short runbook for secret rotation |
-| Complete | L3 | Standard, plus abuse cases and attack trees for the top risks, a dynamic scan baseline (OWASP ZAP against a local or staging run), security regression tests per abuse case, data retention and key rotation schedules, a review date for the threat model |
+| Standard | L2 | Minimal, plus `docs/security/threat-model.md`, every gap of the level, security event logging, a short runbook for secret rotation; the security analyzers as errors and the CI image scan are verified and, when missing, listed for `/repo:init` |
+| Complete | L3 | Standard, plus abuse cases and attack trees for the top risks, a dynamic scan baseline (OWASP ZAP run against a local or staging instance; a recurring CI job goes through `/repo:init`), security regression tests per abuse case, data retention and key rotation schedules, a review date for the threat model |
 
 ## Runtime
 
