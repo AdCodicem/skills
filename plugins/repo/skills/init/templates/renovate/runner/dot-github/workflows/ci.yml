@@ -1,0 +1,73 @@
+name: ci
+
+# The checks Renovate waits for before it merges an update of this repository
+# itself: Renovate never automerges a branch without passing checks, and its own
+# `renovate/stability-days` status does not count. `validate` runs the
+# Renovate version the branch pins in renovate.yml, so an update to a Renovate
+# release that rejects config.js or renovate.json stays open for a person.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Renovate version pinned in renovate.yml
+        id: version
+        run: |
+          version="$(sed -nE 's/^ *RENOVATE_VERSION: *([^ #]+).*/\1/p' .github/workflows/renovate.yml)"
+          test -n "$version"
+          echo "renovate=$version" >> "$GITHUB_OUTPUT"
+      - name: Validate config.js (global) and renovate.json (repository)
+        env:
+          RENOVATE: ${{ steps.version.outputs.renovate }}
+        run: |
+          npx --yes --package "renovate@${RENOVATE}" -- renovate-config-validator --strict config.js
+          npx --yes --package "renovate@${RENOVATE}" -- renovate-config-validator --strict --no-global renovate.json
+
+  workflows:
+    name: workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      # renovate: datasource=github-releases depName=rhysd/actionlint
+      ACTIONLINT_VERSION: 1.7.12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: |
+          base="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}"
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "$base/$archive"
+          curl -fsSL "$base/actionlint_${ACTIONLINT_VERSION}_checksums.txt" | grep " $archive\$" | sha256sum --check
+          tar -xzf "$archive" actionlint
+          ./actionlint -color
+      - name: zizmor
+        uses: zizmorcore/zizmor-action@v0
+        with:
+          advanced-security: false
+          persona: regular

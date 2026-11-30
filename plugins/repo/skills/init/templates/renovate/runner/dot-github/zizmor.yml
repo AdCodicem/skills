@@ -1,0 +1,8 @@
+# zizmor configuration (ci.yml runs zizmor on every pull request).
+rules:
+  # ci.yml runs renovate-config-validator through npx, outside a lockfile: the
+  # version is the one renovate.yml pins (Renovate keeps it current), and the
+  # job holds no credential (contents: read, no secret).
+  adhoc-packages:
+    ignore:
+      - ci.yml

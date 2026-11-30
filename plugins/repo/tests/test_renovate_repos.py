@@ -58,6 +58,8 @@ def current_clones(tmp_path: Path) -> tuple[Path, Path]:
         tmp_path / "runner",
         {
             ".github/workflows/renovate.yml": template("runner/dot-github/workflows/renovate.yml"),
+            ".github/workflows/ci.yml": template("runner/dot-github/workflows/ci.yml"),
+            ".github/zizmor.yml": template("runner/dot-github/zizmor.yml"),
             "config.js": template("runner/config.js"),
             "renovate.json": template("runner/renovate.json"),
             "README.md": template("runner/README.md"),

@@ -21,3 +21,7 @@ it visits, private ones included.
 4. Fill `config.js` (`gitAuthor` takes the App's bot user ID, from
    `https://api.github.com/users/{{renovate-bot}}%5Bbot%5D`).
 5. Dispatch the workflow with `log_level: debug` once and read its log.
+
+`ci.yml` validates `config.js` and `renovate.json` with the Renovate version
+`renovate.yml` pins, and lints the workflows: Renovate merges an update of this
+repository only once these checks pass.

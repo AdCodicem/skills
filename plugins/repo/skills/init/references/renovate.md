@@ -72,8 +72,17 @@ with tags when a change could surprise repositories
 A private repository from `templates/renovate/runner/`:
 
 - `.github/workflows/renovate.yml`: hourly and on dispatch; mints a token from
-  the Renovate App (`actions/create-github-app-token`) and runs
-  `renovatebot/github-action` with a pinned `renovate-version`.
+  the Renovate App (`actions/create-github-app-token`), limited to the App's
+  own permissions, and runs `renovatebot/github-action` with a pinned
+  `renovate-version`. GitHub may delay or skip scheduled runs under load:
+  expect a few runs a day rather than 24.
+- `.github/workflows/ci.yml` (and `.github/zizmor.yml`): the checks Renovate
+  waits for before it merges its own updates of the runner. It never
+  automerges a branch without passing checks, and its `renovate/stability-days`
+  status does not count, so without this workflow every update of the runner
+  waits for a person. `validate` runs `renovate-config-validator` on
+  `config.js` and `renovate.json` with the Renovate version the branch pins;
+  `workflows` runs actionlint and zizmor.
 - `config.js`: `platform: "github"`, `autodiscover: true` restricted to the
   App's installations (`autodiscoverFilter: ["{{owner}}/*"]`),
   `onboarding: false`, `requireConfig: "required"` (a repository without

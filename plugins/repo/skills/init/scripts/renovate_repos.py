@@ -56,6 +56,8 @@ FILES = {
     ],
     "runner": [
         (".github/workflows/renovate.yml", "runner/dot-github/workflows/renovate.yml", "workflow"),
+        (".github/workflows/ci.yml", "runner/dot-github/workflows/ci.yml", "workflow"),
+        (".github/zizmor.yml", "runner/dot-github/zizmor.yml", "text"),
         ("config.js", "runner/config.js", "text"),
         ("renovate.json", "runner/renovate.json", "json"),
         ("README.md", "runner/README.md", "text"),
