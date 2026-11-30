@@ -2,8 +2,8 @@
 
 Stryker.NET (`dotnet-stryker`, Apache-2.0) changes the production code (flips
 a condition, removes a call, changes a constant) and runs the tests: a mutant
-that survives is behavior no test checks. The mutation score is the gate,
-not line coverage.
+that survives is behavior no test checks. The mutation score of the weekly
+full run is the gate, not line coverage.
 
 ## Install
 
@@ -41,7 +41,8 @@ runs), one per production project under test. The root key must be
 - `project`: the production project's file name (not a path) when the test
   project references several.
 - `thresholds.break`: the exit code turns non-zero below it. It must be lower
-  than or equal to `low`. By tier:
+  than or equal to `low`. It applies to the weekly full run on `main` only;
+  pull request runs override it with `--break-at 0`. By tier:
 
   | Tier | high | low | break |
   | --- | --- | --- | --- |
@@ -90,16 +91,17 @@ CI workflow files belong to `/repo:init`: hand it these two jobs rather than
 writing workflows from this skill, and follow the repository's workflow rules
 (pinned actions, minimal permissions).
 
-### Pull requests: incremental, non-blocking at first
+### Pull requests: incremental, non-blocking at every tier
 
 - Trigger: `pull_request` touching `src/**` or `tests/**`.
 - Steps: checkout with full history (`fetch-depth: 0`), set up the SDK from
   `global.json`, `dotnet tool restore`, then in each unit test project
   `dotnet stryker --since:origin/main --break-at 0 --reporter html --reporter progress`.
 - Upload `StrykerOutput/**/reports/*.html` as an artifact.
-- Keep the job out of the required checks. Once the team has fixed the
-  survivors for a few weeks, drop `--break-at 0` so the tier's `break` applies,
-  and make the job required (complete tier).
+- Keep `--break-at 0` and keep the job out of the required checks (and out of
+  the CI gate), at every tier: an incremental score over a few changed files is
+  too noisy to block a merge. Reviewers read the surviving mutants in the
+  report.
 
 ### Weekly full run on main
 

@@ -27,8 +27,8 @@ calls for.
    library rules below to new tests; point out, do not rewrite, old tests that
    break them, unless asked.
 3. **Find the tier** (`minimal`, `standard`, `complete`, the same tiers as
-   `/repo:init`): look for a tier recorded by `/repo:init` or `/dotnet:solution`
-   in the repository docs, otherwise ask once. Default to `standard`.
+   `/repo:init`): look for a tier recorded by `/repo:init` in the
+   repository docs, otherwise ask once. Default to `standard`.
 4. **Load the reference you need**:
    - [references/unit-tests.md](references/unit-tests.md): project setup, naming, AwesomeAssertions, NSubstitute, Bogus, FakeTimeProvider.
    - [references/integration-tests.md](references/integration-tests.md): WebApplicationFactory, Testcontainers, Respawn, WireMock.Net, Aspire.Hosting.Testing, skipping without Docker.
@@ -100,7 +100,8 @@ calls for.
 - No FluentAssertions 8+, no NetArchTest (unmaintained; ArchUnitNET instead).
   NSubstitute is the substitution library: do not add a second one.
 - No coverage percentage gate: coverage shows what is not run, the mutation
-  score shows what is not checked. Gate on Stryker.
+  score shows what is not checked. The gate is Stryker's weekly full run;
+  pull request runs only report.
 - No snapshot testing by default. Verify is fine technically, but its NuGet
   binaries carry the Open Source Maintenance Fee for revenue-generating
   organizations: flag it and get an explicit OK before adding it to a commercial
@@ -123,9 +124,9 @@ but never ships with the product, so keep it.
 | Integration tests (WebApplicationFactory, Testcontainers, Respawn, WireMock.Net) | When the app has a database or calls an API | Yes | Yes |
 | Aspire closed-box tests (Aspire.Hosting.Testing) | No | When there is an AppHost | When there is an AppHost |
 | Architecture tests (ArchUnitNET) | No | Layer and dependency rules | Plus naming, sealing and API-surface rules |
-| Stryker.NET `break` threshold | 0 (report only) | 60 | 70 |
-| Stryker on pull requests (`--since`) | Optional, non-blocking | Non-blocking at first | Non-blocking at first, then blocking |
+| Stryker on pull requests (incremental, `--since`) | Optional, non-blocking | Non-blocking | Non-blocking |
 | Stryker weekly full run on `main` | No | Yes | Yes |
+| Stryker.NET `break` threshold (weekly full run only) | 0 (report only) | 60 | 70 |
 
 Projects are `tests/<Project>.UnitTests`, `tests/<Project>.IntegrationTests`
 and, from standard, `tests/<Solution>.ArchitectureTests`. Keep unit and

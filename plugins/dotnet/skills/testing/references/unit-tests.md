@@ -244,8 +244,26 @@ var orders = new Faker<Order>()
     .RuleFor(o => o.Note, f => f.Lorem.Sentence());
 
 var faker = new Faker();
-Iban iban = faker.ValueObject<Iban>();             // a single valid value
+Quantity quantity = faker.ValueObject<Quantity>(); // a single valid value
 ```
+
+`ValueObject<TSelf>()` and `RuleForValueObjects()` draw from the rules the type
+declares in its schema (length, range, pattern...). A rule written in code, a
+checksum for instance (IBAN, card number), is not in the schema: drawing such a
+type without a generator throws `ValueObjectSamplingException`. Give it a
+generator of candidate values, kept once the type's rules accept them, and put
+that rule after `RuleForValueObjects()` so it wins:
+
+```csharp
+var payments = new Faker<Payment>()
+    .UseSeed(1234)
+    .StrictMode(true)
+    .RuleForValueObjects()
+    .RuleFor(p => p.Iban, f => f.ValueObject<Iban, string>(g => g.Finance.Iban()));
+```
+
+`ValueObjectSamplerOptions` (namespace `AdCodicem.ValueObjects.Testing.Data`,
+`Use<TSelf, TValue>(...)`) registers such generators once for every draw.
 
 See the `value-objects` skill for the value objects themselves.
 

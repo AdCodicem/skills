@@ -215,34 +215,10 @@ mapping get tested.
 
 ## Closed-box tests with Aspire.Hosting.Testing
 
-When the solution has an Aspire AppHost, a few tests start the whole
-distributed app the way it runs locally and talk to it over HTTP only.
-
-```csharp
-[Fact]
-public async Task GetHealth_should_return_ok_when_all_resources_are_up()
-{
-    var ct = TestContext.Current.CancellationToken;
-    var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Shop_AppHost>(ct);
-    await using var app = await appHost.BuildAsync(ct);
-    await app.StartAsync(ct);
-
-    await app.ResourceNotifications.WaitForResourceHealthyAsync("api", ct);
-    var client = app.CreateHttpClient("api");
-
-    var response = await client.GetAsync("/health", ct);
-
-    response.StatusCode.Should().Be(HttpStatusCode.OK);
-}
-```
-
-- They are slow (containers for every resource): keep them few, for wiring,
-  health, and one or two critical journeys. Detailed behavior stays in
-  `WebApplicationFactory` tests.
-- External services in the AppHost must be replaced for tests (WireMock.Net
-  resource, or a parameter pointing at a stub), never the real endpoint.
-- Same Docker rule: skip locally without Docker, fail on CI. See the `aspire`
-  skill for the AppHost itself.
+A few slow tests (wiring, health, one or two critical journeys) start the whole
+AppHost and talk to it over HTTP; follow the `aspire` skill (`/dotnet:aspire`)
+for how to write them, with the same rules as here: stubbed third-party
+services, a timeout, skip locally without Docker and fail on CI.
 
 ## Messaging
 

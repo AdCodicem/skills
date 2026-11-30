@@ -51,12 +51,27 @@ framework (10.x on `net10.0`).
 
 Keep `Microsoft.Testing.Extensions.CodeCoverage`: it is proprietary, but a
 dev-time tool that never ships with the product, which the license policy
-tolerates. On MTP, enable it with `--coverage` and pick the format
-(`--coverage-output-format cobertura`); the exact `dotnet test` syntax is in the
-`tooling` skill. Publish the Cobertura file as a CI artifact or to a coverage
-service; do not gate on a percentage (gate on the mutation score).
+tolerates. Every test project references it (the shared
+`tests/Directory.Build.props` does), and `dotnet test` runs in MTP mode
+(`"test": { "runner": "Microsoft.Testing.Platform" }` in `global.json`):
 
-`coverlet.collector` (MIT) remains for projects that stay on VSTest.
+```bash
+dotnet test --coverage --coverage-output-format cobertura
+```
+
+Formats are `coverage` (default, binary), `xml` and `cobertura`. Each test
+application writes its own report under its results directory; leave
+`--coverage-output` unset (or add `--results-directory-layout per-module`
+before the options, SDK 11) so reports from several projects do not overwrite
+each other. Test projects are excluded from the measurement by default. In the
+legacy VSTest mode of `dotnet test`, the options go after `--`
+(`dotnet test -- --coverage ...`).
+
+Publish the Cobertura files as a CI artifact or to a coverage service; do not
+gate on a percentage (gate on the weekly mutation score).
+
+`coverlet.MTP` (MIT) is the open source alternative on MTP;
+`coverlet.collector` remains for projects that stay on VSTest.
 
 ## Verify
 
