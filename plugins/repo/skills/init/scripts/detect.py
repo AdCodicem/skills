@@ -281,20 +281,48 @@ OIDC_ACTIONS = (
     re.compile(r"uses:\s*['\"]?pypa/gh-action-pypi-publish@", re.IGNORECASE),
 )
 # Container image scanners, recognized by their action (the Grype one also
-# through its download-grype sub-action) or their command line (Trivy's image
-# command, `image` or `i`, possibly after global flags such as `--quiet`).
-IMAGE_SCANNERS = {
-    "grype": re.compile(
-        r"uses:\s*['\"]?anchore/scan-action(?:/download-grype)?@"
-        r"|^[\s-]*(?:run:\s*)?grype\s",
-        re.IGNORECASE | re.M,
-    ),
-    "trivy": re.compile(
-        r"uses:\s*['\"]?aquasecurity/trivy-action@"
-        r"|^[\s-]*(?:run:\s*)?trivy(?:\s+--?[\w-]+(?:[ =](?!-)[^\s-][^\s]*)?)*\s+(?:image|i)\s",
-        re.IGNORECASE | re.M,
-    ),
-}
+# through its download-grype sub-action) or their command line. Trivy's command
+# line is read token by token (`trivy_image_command`), not with a regular
+# expression: its global flags before `image` made one backtrack exponentially.
+GRYPE_ACTION = re.compile(r"uses:\s*['\"]?anchore/scan-action(?:/download-grype)?@", re.I)
+GRYPE_COMMAND = re.compile(r"^[\s-]*(?:run:\s*)?grype\s", re.I | re.M)
+TRIVY_ACTION = re.compile(r"uses:\s*['\"]?aquasecurity/trivy-action@", re.I)
+TRIVY_IMAGE_COMMANDS = {"image", "i"}
+
+
+def trivy_image_command(line: str) -> bool:
+    """Whether a line runs `trivy image` (or `trivy i`), global flags allowed before it.
+
+    The first token that is neither a flag nor a flag's value is the command. A
+    flag written `--name value` takes the next token as its value unless that
+    token is the image command itself (`trivy --quiet image` has no value).
+    """
+    tokens = line.split()
+    if "trivy" not in tokens:
+        return False
+    index = tokens.index("trivy") + 1
+    while index < len(tokens):
+        token = tokens[index]
+        if token.lower() in TRIVY_IMAGE_COMMANDS:
+            return True
+        if not token.startswith("-"):
+            return False
+        following = tokens[index + 1] if index + 1 < len(tokens) else ""
+        takes_value = "=" not in token and following and not following.startswith("-")
+        if takes_value and following.lower() not in TRIVY_IMAGE_COMMANDS:
+            index += 1
+        index += 1
+    return False
+
+
+def image_scanners(text: str) -> list[str]:
+    """The container image scanners a workflow runs: grype, trivy."""
+    found = []
+    if GRYPE_ACTION.search(text) or GRYPE_COMMAND.search(text):
+        found.append("grype")
+    if TRIVY_ACTION.search(text) or any(trivy_image_command(line) for line in text.splitlines()):
+        found.append("trivy")
+    return found
 
 
 def detect_workflows(root: Path) -> list[dict]:
@@ -317,9 +345,7 @@ def detect_workflows(root: Path) -> list[dict]:
                     for index, action in enumerate(OIDC_ACTIONS)
                     if action.search(text)
                 ],
-                "image_scan": [
-                    name for name, scanner in IMAGE_SCANNERS.items() if scanner.search(text)
-                ],
+                "image_scan": image_scanners(text),
             }
         )
     return workflows

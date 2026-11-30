@@ -6,6 +6,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "init" / "scripts" / "detect.py"
@@ -168,7 +169,7 @@ def test_image_scanners(tmp_path):
 
 def test_image_scanner_variants():
     found = {
-        name: [label for label, scanner in detect.IMAGE_SCANNERS.items() if scanner.search(text)]
+        name: detect.image_scanners(text)
         for name, text in {
             "download-grype": "      - uses: anchore/scan-action/download-grype@v7\n",
             "trivy-i": "      - run: trivy i app:dev\n",
@@ -239,3 +240,12 @@ def test_cli_on_an_empty_folder(tmp_path):
         timeout=60,
     )
     assert missing.returncode == 2
+
+
+def test_trivy_detection_does_not_backtrack():
+    """CodeQL py/redos: a regular expression took exponential time on this line."""
+    start = time.perf_counter()
+    assert detect.image_scanners("trivy " + "-- -" * 50_000) == []
+    many_flags = "      - run: trivy " + "--quiet " * 50_000 + "image x\n"
+    assert detect.image_scanners(many_flags) == ["trivy"]
+    assert time.perf_counter() - start < 1
