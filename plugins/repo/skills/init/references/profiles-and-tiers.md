@@ -57,6 +57,7 @@ updates need none, and no workflow approves anything
 | Scorecard workflow and badge, Codecov (public profiles) | | ✓ | ✓ |
 | Stale issues and pull requests workflow | | ✓ | ✓ |
 | `docs/adr/` with the first record | | ✓ | ✓ |
+| Project management: roadmap mirrored to milestones, labels and issue dependencies ([project-management](project-management.md)) | | asked | asked |
 | Documentation site (Docusaurus, versioned, Diátaxis, generated API reference) | | | ✓ |
 | `ARCHITECTURE.md`, nested `CLAUDE.md` files next to the code | | | ✓ |
 | Weekly previews, published only when a package input changed | | | ✓ |

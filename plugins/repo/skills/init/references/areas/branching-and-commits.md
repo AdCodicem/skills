@@ -40,6 +40,29 @@ stays one line per change, and GitHub signs squash commits, so a "require
 signed commits" rule stays possible (rebase merges are not signed).
 Conventional Commits' own FAQ recommends it, and so does release-please.
 
+## DCO sign-off
+
+Proposed in step 2 of SKILL.md: recommended for open-source profiles, where
+OSPS Baseline level 2 requires it (OSPS-LE-01.01), optional elsewhere. Every
+commit certifies the [Developer Certificate of Origin](https://developercertificate.org)
+with a `Signed-off-by` trailer (`git commit -s`):
+
+- `templates/core/ci-jobs-dco.yml`: a `dco` job pasted into `ci.yml` and added
+  to `gate.needs` (no ruleset change). It checks every non-merge commit of a
+  pull request; commits authored by GitHub Apps (Renovate, the release App)
+  are exempt, since a bot cannot certify anything and the person who merges
+  stays accountable.
+- `scripts/github_settings.py --signoff`: GitHub's "Require contributors to
+  sign off on web-based commits", so merges and edits made in the web
+  interface carry the merger's sign-off.
+- `templates/core/contributing-dco.md`, merged into `CONTRIBUTING.md` before
+  "Pull requests"; a checklist line in the pull request template
+  (`Every commit is signed off`) and a rule in `CLAUDE.md` (sign off every
+  commit, the `dco` job refuses unsigned ones), so agents sign off too.
+
+From then on, every commit the skill makes in that repository is signed off
+(`git commit -s`).
+
 ## Signed commits
 
 Optional: when the profile or the company asks for it, add the
