@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/AdCodicem/skills/compare/repo-v0.7.0...repo-v0.7.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **repo:** name the image scan's SARIF upload in the plan, scaffold its eval ([#55](https://github.com/AdCodicem/skills/issues/55)) ([4b18b44](https://github.com/AdCodicem/skills/commit/4b18b444f3a7e5552cbb8485b5e310b084b9df8c))
+
 ## [0.7.0](https://github.com/AdCodicem/skills/compare/repo-v0.6.0...repo-v0.7.0) (2026-11-30)
 
 
