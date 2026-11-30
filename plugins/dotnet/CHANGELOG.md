@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/AdCodicem/skills/compare/dotnet-v2.2.0...dotnet-v2.3.0) (2026-11-30)
+
+
+### Features
+
+* **dotnet:** add the solution skill ([#50](https://github.com/AdCodicem/skills/issues/50)) ([0db7d32](https://github.com/AdCodicem/skills/commit/0db7d329e6c30c99b0ceebe1574ac0f54f658098))
+
 ## [2.2.0](https://github.com/AdCodicem/skills/compare/dotnet-v2.1.0...dotnet-v2.2.0) (2026-11-30)
 
 
