@@ -23,6 +23,33 @@ says who can change what, and how decisions are made.
 
 No other person has write access. Access is reviewed when this page changes.
 
+## Granting access
+
+Before anyone receives write access, admin rights, a reviewer role on an
+environment, or access to a secret, the maintainer reviews them: a history
+of accepted contributions to this project, an account with two-factor
+authentication, and a stated need. Access is granted at the lowest role that
+meets that need, recorded in the table above in the same pull request, and
+removed when it is no longer used. GitHub Apps follow the same rule: only the
+permissions they use, installed only on the repositories they serve.
+
+## Secrets and credentials
+
+- **Storage**: secrets live only in GitHub environment secrets, limited to
+  `main` (`release-please`, `release`) or, for Renovate, in the private
+  runner's `renovate` environment; never in repository secrets, files,
+  issues or logs. gitleaks and GitHub push protection refuse a commit that
+  contains one.
+- **Access**: only the jobs that need a secret run in its environment, and no
+  job that installs or builds third-party code holds one. People: the
+  maintainer alone.
+- **Preference**: no long-lived secret when an alternative exists (OIDC,
+  short-lived GitHub App tokens minted per run).
+- **Rotation**: GitHub App private keys and API keys are rotated every
+  12 months, and at once when a leak is suspected, a person with access
+  leaves, or GitHub reports a compromise: generate the new key, update the
+  environment secret, run the workflow, then delete the old key.
+
 ## Decisions
 
 The maintainer decides. Decisions that are hard to reverse (structure,

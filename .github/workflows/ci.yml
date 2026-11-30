@@ -151,10 +151,25 @@ jobs:
             exit 1
           fi
 
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # Blocks a pull request that adds a vulnerable, malicious or wrongly
+      # licensed dependency (.github/dependency-review-config.yml, SECURITY.md).
+      # On pushes there is nothing to compare, and the job succeeds.
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          config-file: ./.github/dependency-review-config.yml
+
   gate:
     name: gate
     if: always()
-    needs: [validate, lint, test, package, dco]
+    needs: [validate, lint, test, package, dco, dependency-review]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
