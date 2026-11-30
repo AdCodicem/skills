@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.2.0](https://github.com/AdCodicem/skills/compare/dotnet-v2.1.0...dotnet-v2.2.0) (2026-11-30)
+
+
+### Features
+
+* **dotnet:** add aspire skill ([#37](https://github.com/AdCodicem/skills/issues/37)) ([c0e0dcd](https://github.com/AdCodicem/skills/commit/c0e0dcd0fbbe90f660be32e28d9147c1bf034ac7))
+* **dotnet:** add fastendpoints skill ([#38](https://github.com/AdCodicem/skills/issues/38)) ([5a6e2a2](https://github.com/AdCodicem/skills/commit/5a6e2a2050d80ea9fc6c195d33553189a5605036))
+* **dotnet:** add testing skill ([#32](https://github.com/AdCodicem/skills/issues/32)) ([4432c24](https://github.com/AdCodicem/skills/commit/4432c2461282b7eb5f0e2a6e1696e8c79ad090da))
+* **dotnet:** add value-objects skill ([#33](https://github.com/AdCodicem/skills/issues/33)) ([506fd81](https://github.com/AdCodicem/skills/commit/506fd812670171394b9175e7833a4b37432543c6))
+
 ## [2.1.0](https://github.com/AdCodicem/skills/compare/dotnet-v2.0.0...dotnet-v2.1.0) (2026-11-27)
 
 
