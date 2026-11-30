@@ -23,6 +23,7 @@ the language-agnostic [`repo`](../repo) plugin: `/repo:init`.
 | Skill | `/dotnet:csharp` | Claude Code | C# 14/15 features (and the C# 12/13 baseline) for the project's target; owns the target detection script |
 | Skill | `/dotnet:runtime-libraries` | Claude Code | .NET 10/11 BCL and runtime: JSON, LINQ, collections, IO, processes, cryptography, performance guidance |
 | Skill | `/dotnet:aspnetcore` | Claude Code | ASP.NET Core 10/11: Minimal APIs, validation, OpenAPI, auth, CSRF, observability (Blazor excluded) |
+| Skill | `/dotnet:fastendpoints` | Claude Code | FastEndpoints 9, on request (Minimal APIs stay the default): REPR endpoints, validation, problem details, OpenAPI, job queues, idempotency, tests, upgrade from v7/v8 |
 | Skill | `/dotnet:efcore` | Claude Code | EF Core 10/11: joins, named filters, complex types and JSON, ExecuteUpdate, vector and full-text search |
 | Skill | `/dotnet:tooling` | Claude Code | SDK 10/11: file-based apps, `.slnx`, Microsoft.Testing.Platform, NuGet audit and pruning, CPM |
 | Skill | `/dotnet:migrate` | Claude Code | Upgrade a solution to .NET 10 or 11 and work through the breaking changes |
@@ -38,6 +39,7 @@ explicit requests:
 
 - "Add a POST endpoint with validation to this API" (`aspnetcore`, `csharp`)
 - "Review this class" or "Modernise ce code C#" (`csharp`)
+- "Add a FastEndpoints endpoint to create an order" or "Migre cette API vers FastEndpoints 9" (`fastendpoints`)
 - "Left join orders and customers in EF" (`efcore`)
 - "Parse this untrusted JSON" or "Hash this password" (`runtime-libraries`)
 - "Write a quick C# script to rename files" or "Migrate to slnx" (`tooling`)

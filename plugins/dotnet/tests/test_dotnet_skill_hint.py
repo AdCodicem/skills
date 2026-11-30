@@ -57,6 +57,20 @@ def test_dotnet_prompts_get_matching_skills(tmp_path: Path, prompt: str, expecte
 
 @pytest.mark.parametrize(
     "prompt",
+    ["Add a FastEndpoints endpoint to create an order", "Migre cette API vers FastEndpoints 9"],
+)
+def test_fastendpoints_prompts_name_the_skill(tmp_path: Path, prompt: str) -> None:
+    assert "- dotnet:fastendpoints:" in context(run_hook(event(prompt, tmp_path)))
+
+
+def test_minimal_api_prompts_do_not_name_fastendpoints(tmp_path: Path) -> None:
+    text = context(run_hook(event("Add a POST endpoint to my ASP.NET Core minimal API", tmp_path)))
+    assert "- dotnet:aspnetcore:" in text
+    assert "fastendpoints" not in text
+
+
+@pytest.mark.parametrize(
+    "prompt",
     [
         "Write a Python function that parses an ISO 8601 date",
         "What is the capital of Australia?",

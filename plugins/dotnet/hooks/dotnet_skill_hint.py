@@ -18,6 +18,7 @@ DOTNET_PROMPT = re.compile(
     r"(?<![\w#])C#(?![\w#])|\.NET\b|\bdotnet\b|\bnet\d{1,2}\.\d\b|\bcsproj\b|\.slnx?\b"
     r"|\bASP\.NET\b|\bEF\s?Core\b|\bEntity\s?Framework\b|\bDbContext\b|\bNuGet\b|\bMSBuild\b"
     r"|\bRoslyn\b|\bIAsyncEnumerable\b|\bxUnit\b|\bMSTest\b|\bNUnit\b|\bBlazor\b|\bRazor\b"
+    r"|\bFastEndpoints\b"
     r"|\bSystem\.(?:Text|Linq|IO|Net|Security|Collections|Threading)\b|\bLangVersion\b"
     r"|\bTargetFramework\b|\bglobal\.json\b",
     re.IGNORECASE,
@@ -47,6 +48,10 @@ SKILLS = {
         "SDK, CLI, csproj and props files, NuGet, tests, C# scripts",
         r"csproj|\.props|global\.json|nuget|nu\d{4}|dotnet (?:run|test|build|tool|new|sln|package)|"
         r"slnx?|msbuild|xunit|mstest|nunit|testing\.platform|script|dnx|analy[sz]er",
+    ),
+    "fastendpoints": (
+        "FastEndpoints 9 endpoints, groups, validation, OpenAPI, job queues, tests, upgrades",
+        r"fast\s?-?endpoints",
     ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",
