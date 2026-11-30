@@ -38,6 +38,9 @@ tag `v0.3.0`: when a new release ships, update them and this file against its CH
    [references/integrations.md](references/integrations.md) lists all 32 packages.
 4. **Load the reference you need**, not all of them: see [Reference files](#reference-files).
 
+When a whole solution is being created or updated, `solution` (`/dotnet:solution`) decides which primitives
+become value objects for the project's tier and calls this skill to write them.
+
 ## When to introduce a value object, and when not
 
 Introduce one when a primitive:

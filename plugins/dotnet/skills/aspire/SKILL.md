@@ -164,6 +164,8 @@ each.
 
 ## Related skills
 
+- `dotnet:solution`: the whole solution (architecture, project types, tiers);
+  it calls this skill for the AppHost and ServiceDefaults.
 - `dotnet:testing`: test strategy, Testcontainers, test naming; this skill
   covers only closed-box tests through `Aspire.Hosting.Testing`.
 - `dotnet:efcore` for the model and queries, `dotnet:aspnetcore` for endpoints,

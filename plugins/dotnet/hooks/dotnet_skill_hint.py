@@ -69,6 +69,19 @@ SKILLS = {
         "Aspire AppHost, ServiceDefaults, local databases, caches, identity, brokers, publish",
         r"aspire|apphost|service\s?defaults",
     ),
+    "solution": (
+        "creating or updating a whole solution: architecture, CQRS, project setup by tier",
+        r"\bnew (?:\.net |dotnet |c# )?(?:solution|project|web ?api|worker|app|library|cli)\b|"
+        r"\b(?:scaffold|bootstrap|initiali[sz]e|set up)(?: (?:a|an|the|this|our|my|new|"
+        r"\.net|dotnet|c#))* (?:solution|project|web ?api|api|service|worker|app)\b|"
+        r"\b(?:solution|project|app|api|service) architecture\b|"
+        r"\barchitecture (?:of|for) (?:the|this|our|my|a|an) (?:\.net |dotnet )?"
+        r"(?:solution|project|web ?api|api|service|worker|app)\b|"
+        r"\bclean architecture\b|\bmodular monolith\b|\bvertical slices?\b|"
+        r"\bstate[ -]of[ -]the[ -]art\b|[ée]tat de l['’]art|\bnouvelle solution\b|"
+        r"\b(?:cqrs|mediatr|automapper|masstransit|wolverine)\b|\bworker service\b|"
+        r"\baudit (?:this|the|my|our) (?:\.net |dotnet )?solution\b",
+    ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",
         r"upgrad|migrat|retarget|move (?:to|from) \.?net|passe[rz]? (?:en|à)|mont[ée]e de version",
