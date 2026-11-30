@@ -97,6 +97,15 @@ where it exists, four questions at most per call).
    small groups (monorepos only, one pull request per package). It fills
    `{{renovate-groups}}` (`groups-ecosystem`, `groups-weekly`, or the line is
    removed); see [references/areas/dependencies.md](references/areas/dependencies.md).
+8. **DCO sign-off** of every commit: recommended for open-source profiles,
+   because OSPS Baseline level 2 requires it, optional elsewhere. It adds the
+   `dco` job, `--signoff` to the settings and a CONTRIBUTING section
+   ([references/areas/branching-and-commits.md](references/areas/branching-and-commits.md)).
+9. **OpenSSF Best Practices badge**, for open-source profiles at the standard
+   tier and up: which level to aim at (recommended: passing and OSPS Baseline
+   level 2, which a repository built to this standard nearly meets). Level 2
+   adds the DCO module, `GOVERNANCE.md`, `ARCHITECTURE.md` and
+   `docs/security-assessment.md` ([references/bestpractices.md](references/bestpractices.md)).
 
 Then check what the **GitHub plan** allows for this visibility
 ([references/github-plans.md](references/github-plans.md)) and say upfront
@@ -214,6 +223,12 @@ the ruleset bypass, registering trusted publishers on the registries, the
 Renovate runner's App, federated credentials in Azure, a Cloudflare API token,
 enabling Sponsors. Each reference file ends with its manual steps.
 
+When the badge was chosen in step 2, ask the maintainer to add the project on
+bestpractices.dev, then prepare every answer the repository supports as
+pre-filled links they review and submit (`scripts/bestpractices.py`,
+[references/bestpractices.md](references/bestpractices.md)), and add the
+badge to the README. Never submit for them.
+
 ## The fixed core
 
 Every repository gets these, at every tier, unless the GitHub plan forbids it
@@ -275,11 +290,13 @@ scripts/
   latest_versions.py        Latest runtimes, actions, tools and modules; --write pins them
   github_settings.py        Plans and applies repository settings through gh api
   renovate_repos.py         Compares the account's Renovate preset and runner with the templates; --write updates a clone
+  bestpractices.py          Lists the badge criteria left, builds pre-filled answer links for bestpractices.dev
 references/
   profiles-and-tiers.md     Profiles, tiers, and what each adds
   github-plans.md           What each GitHub plan allows, and how the skill adapts
   settings.md               github_settings.py options, settings and manual steps
   renovate.md               Self-hosted Renovate: why, the runner, the shared preset
+  bestpractices.md          OpenSSF Best Practices badge: steps, evidence per criterion
   areas/                    The fixed core, one file per area
   ecosystems/               dotnet.md, node.md, react.md, python.md
   iac/                      choosing.md, bicep.md, pulumi.md, cloudflare.md, ops-repo.md

@@ -148,7 +148,11 @@ def test_fragments_assemble_into_one_ci_workflow():
     ci = load(TEMPLATES / "core/dot-github/workflows/ci.yml")
     gate = ci["jobs"].pop("gate")
     fragments = [TEMPLATES / folder / "ci-jobs.yml" for folder in MODULE_PREFIXES]
-    for fragment in [*fragments, TEMPLATES / "core/ci-jobs-semgrep.yml"]:
+    for fragment in [
+        *fragments,
+        TEMPLATES / "core/ci-jobs-semgrep.yml",
+        TEMPLATES / "core/ci-jobs-dco.yml",
+    ]:
         folder = rel(fragment)
         jobs = jobs_of(load(fragment))
         assert not set(jobs) & set(ci["jobs"]), f"{folder}: job ids collide"
