@@ -131,7 +131,8 @@ def test_public_personal_repository_gets_the_full_standard():
     assert rules["pull_request"]["allowed_merge_methods"] == ["squash"]
     checks = rules["required_status_checks"]
     assert checks["strict_required_status_checks_policy"] is False
-    assert contexts(checks) == ["gate", "pr-title", "workflows", "pre-commit"]
+    # CodeQL blocks every change, bots included (OSPS-VM-06.02).
+    assert contexts(checks) == ["gate", "pr-title", "workflows", "pre-commit", "CodeQL"]
     assert main.body["bypass_actors"] == [
         ADMIN_PR_BYPASS,
         {"actor_id": 7, "actor_type": "Integration", "bypass_mode": "always"},

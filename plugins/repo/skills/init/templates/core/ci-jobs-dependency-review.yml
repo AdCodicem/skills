@@ -1,0 +1,23 @@
+# GitHub dependency review (references/areas/security.md): blocks a pull
+# request that adds a dependency with a known vulnerability, a malware
+# advisory or a license outside the allow list of
+# .github/dependency-review-config.yml (templates/core/dot-github/). Paste the
+# job under `jobs:` in ci.yml and add `dependency-review` to `gate.needs`. Free
+# on public repositories; private ones need GitHub Code Security. On pushes
+# there is nothing to compare, and the job succeeds so the gate passes.
+jobs:
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false # the action reads the config file locally
+      - uses: actions/dependency-review-action@v5
+        if: github.event_name == 'pull_request'
+        with:
+          config-file: ./.github/dependency-review-config.yml

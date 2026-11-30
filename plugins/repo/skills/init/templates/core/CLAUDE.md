@@ -29,6 +29,27 @@ not do.}}
 - Everything is written in American English.
 - {{Project rules: invariants, conventions, things not to relitigate.}}
 
+## OpenSSF claims: keep them true
+
+{{Keep this section when the project claims the OpenSSF Best Practices badge
+(references/bestpractices.md); name the levels and the project ID.}}
+Every change that touches what a claim rests on updates its evidence in the
+same pull request:
+
+- A GitHub App, collaborator, environment, secret or permission added,
+  changed or removed: `GOVERNANCE.md` (access table, rotation).
+- A new entry point, network call, workflow trigger or release step:
+  `docs/security-assessment.md` (attack surface, threats, review date) and
+  `ARCHITECTURE.md` (actors, interfaces).
+- A new dependency type, registry or license: `ARCHITECTURE.md`
+  (dependencies) and `.github/dependency-review-config.yml`.
+- A change to releases, support or verification: `SECURITY.md`.
+- Never remove or weaken `gate`, `dco`, `dependency-review`, the code
+  scanning check, attestations, the release approval, the rulesets or the
+  private reporting channel without the maintainer's decision, recorded in an
+  ADR.
+- To check for drift, run `/repo:compliance`.
+
 ## Layout
 
 {{Where things live, and where the nested CLAUDE.md files are.}}

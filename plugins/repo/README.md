@@ -35,6 +35,7 @@ and audits an existing repository; it always proposes a plan before writing.
 | Type | Name | Surfaces | Description |
 | --- | --- | --- | --- |
 | Skill | `/repo:init` | Claude Code, claude.ai | Scaffold or audit a repository: detection, plan, files, settings, verification |
+| Skill | `/repo:compliance` | Claude Code | Audit a repository against its security and OpenSSF claims (documents, CI, settings, badge answers) and fix the drift |
 | Hook | `UserPromptSubmit` | Claude Code, Cowork | For repository setup and audit requests (CI, releases, Renovate, rulesets, infrastructure as code), reminds Claude to load `/repo:init`, even for a request about one part |
 
 On claude.ai the skill is named `repo-init`: download `repo-init.zip` from the

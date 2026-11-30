@@ -30,7 +30,7 @@ dependency updates ([branching-and-commits](branching-and-commits.md)).
 
 | Where | Tool | Enforced by |
 | --- | --- | --- |
-| Public repositories, or private with GitHub Code Security | **CodeQL, advanced setup**: `templates/core/dot-github/workflows/codeql.yml` on pull requests, pushes to `main` and weekly, no `paths` filter, the `actions` language plus the languages of the modules present (`csharp`, `javascript-typescript`, `python`, all with build mode `none`) | the code scanning check `CodeQL`, required by `main-human-gates`: it fails on new alerts at or above the repository's threshold (default: errors, and critical or high security alerts), compared with `main`, and honors dismissed alerts; a `neutral` result passes |
+| Public repositories, or private with GitHub Code Security | **CodeQL, advanced setup**: `templates/core/dot-github/workflows/codeql.yml` on pull requests, pushes to `main` and weekly, no `paths` filter, the `actions` language plus the languages of the modules present (`csharp`, `javascript-typescript`, `python`, all with build mode `none`) | the code scanning check `CodeQL`, required by both rulesets (OSPS-VM-06.02): it fails on new alerts at or above the repository's threshold (default: errors, and critical or high security alerts), compared with `main`, and honors dismissed alerts; a `neutral` result passes |
 | Private repositories without Code Security | **Semgrep Community Edition**: `templates/core/ci-jobs-semgrep.yml`, a job of `ci.yml` behind `gate`, with registry rules referenced at run time (`--config p/default`, never copied: their license allows running them, not redistributing them), failing on ERROR and WARNING findings that the pull request adds (`--baseline-commit`; with ERROR alone almost no rule runs) | `gate`; needs no secret, so it runs on bot pull requests too |
 | Every repository | The ecosystems' own analyzers, warnings as errors: .NET security rules (`AnalysisModeSecurity`), ruff `S` rules, typescript-eslint, `bicep lint`, PSRule or Checkov for infrastructure, zizmor for workflows | `gate` and `lint.yml` |
 
@@ -52,6 +52,16 @@ lines and 5 members, and it needs a token, a Dependabot-style secret problem),
 Snyk Code (100 tests a month free), GitHub Code Quality (paid on private
 repositories, and its ruleset rule blocks like the code scanning one), Security
 Code Scan (unmaintained since 2022).
+
+## Dependency review (standard tier and up, public or with Code Security)
+
+`templates/core/ci-jobs-dependency-review.yml`, a `dependency-review` job
+behind `gate`, with `templates/core/dot-github/dependency-review-config.yml`:
+a pull request that adds a dependency with a known vulnerability (moderate
+and up), a malware advisory or a license outside the allow list fails. A
+non-exploitable finding is suppressed with its reason (`allow-ghsas`) and a
+VEX statement. The SECURITY template states the remediation deadlines and
+the static analysis thresholds (OSPS Baseline level 3).
 
 ## Files
 

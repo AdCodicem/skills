@@ -87,9 +87,9 @@ every build:
 | `workflows` | `actionlint`, `zizmor` (configured by `.github/zizmor.yml`) and `gh actions-lock --verify` over `.github/workflows` |
 | `pre-commit` | Every hook of `.pre-commit-config.yaml` over every file |
 
-The `main` ruleset requires `gate`, `pr-title`, `workflows` and `pre-commit`
-(not strict); `main-human-gates` requires the same four, strict, plus
-`CodeQL` where `codeql.yml` runs ([branching-and-commits](branching-and-commits.md)).
+The `main` ruleset requires `gate`, `pr-title`, `workflows`, `pre-commit` and
+`CodeQL` where `codeql.yml` runs (not strict); `main-human-gates` requires the
+same checks, strict ([branching-and-commits](branching-and-commits.md)).
 These names are the contract: renaming a job means updating both rulesets.
 
 `templates/core/dot-github/zizmor.yml` disables one audit, `self-repository`:

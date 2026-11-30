@@ -25,7 +25,8 @@ an action reference or a setting from memory.
   when copying, and never create a `dot-*` file in the target repository.
 - **Placeholders** are written `{{name}}`, lowercase with hyphens: the core
   uses `{{owner}}`, `{{repo}}`, `{{project}}`, `{{package}}`, `{{year}}`,
-  `{{copyright-holder}}`, `{{codeowner}}`, `{{renovate-bot}}` and `{{renovate-groups}}`; each module
+  `{{copyright-holder}}`, `{{codeowner}}`, `{{renovate-bot}}`, `{{renovate-groups}}`,
+  `{{release-app-id}}` and `{{renovate-app-id}}`; each module
   lists its own (`{{nuget-user}}`, `{{python-min}}`, `{{node-oldest-lts}}`,
   `{{infra-dir}}`, `{{domain}}`, ...). Fill every one: a placeholder left in a
   generated file is a bug. A placeholder in prose (`{{One sentence: what this
@@ -60,7 +61,8 @@ python3 scripts/detect.py --root <repository>
 
 It prints JSON: the ecosystems and project kinds found (by marker files), the
 standard files already present, the CI, release and dependency-bot
-configuration in place, the GitHub remote, and, when `gh` is installed and
+configuration in place (including workflows that still read a long-lived
+registry secret), the GitHub remote, and, when `gh` is installed and
 authenticated, the visibility, the owner type and the plan. Read it before
 asking anything. Without a shell (claude.ai), inspect the files the user shares
 and ask for the rest.
@@ -107,10 +109,15 @@ where it exists, four questions at most per call).
    `dco` job, `--signoff` to the settings and a CONTRIBUTING section
    ([references/areas/branching-and-commits.md](references/areas/branching-and-commits.md)).
 10. **OpenSSF Best Practices badge**, for open-source profiles at the standard
-    tier and up: which level to aim at (recommended: passing and OSPS Baseline
-    level 2, which a repository built to this standard nearly meets). Level 2
-    adds the DCO module, `GOVERNANCE.md`, `ARCHITECTURE.md` and
-    `docs/security-assessment.md` ([references/bestpractices.md](references/bestpractices.md)).
+    tier and up: passing, plus the highest OSPS Baseline level the project can
+    reach. Aim at level 3; when one of its criteria cannot be met (a solo
+    maintainer has no one to approve their merges, OSPS-QA-07.01), settle for
+    level 2; when level 2 cannot be met either (the DCO refused, for example),
+    level 1. Say which level is reachable and why before writing anything.
+    Level 2 adds the DCO module, `GOVERNANCE.md`, `ARCHITECTURE.md` and
+    `docs/security-assessment.md`; level 3 adds the dependency review and the
+    policies of the SECURITY and GOVERNANCE templates
+    ([references/bestpractices.md](references/bestpractices.md)).
 
 Then check what the **GitHub plan** allows for this visibility
 ([references/github-plans.md](references/github-plans.md)) and say upfront
@@ -231,6 +238,13 @@ the ruleset bypass, registering trusted publishers on the registries, the
 Renovate runner's App, federated credentials in Azure, a Cloudflare API token,
 enabling Sponsors. Each reference file ends with its manual steps.
 
+Then **guide** the steps that have a guide instead of only listing them: one
+step per message, with the exact values to type, what the user should see, and
+a check from here (files, `gh`, public APIs) before the next step. Guides:
+[nuget.org trusted publishing](references/guides/nuget-trusted-publishing.md),
+also used on its own when the user asks only to set up trusted publishing or to
+drop a NuGet API key.
+
 When the badge was chosen in step 2, ask the maintainer to add the project on
 bestpractices.dev, then prepare every answer the repository supports as
 pre-filled links they review and submit (`scripts/bestpractices.py`,
@@ -312,6 +326,7 @@ references/
   ecosystems/               dotnet.md, node.md, react.md, python.md
   iac/                      choosing.md, bicep.md, pulumi.md, cloudflare.md, ops-repo.md
   deploy/                   model.md, github-pages.md, ghcr.md, azure.md, external.md
+  guides/                   Step-by-step walkthroughs of manual setup (nuget-trusted-publishing.md)
 templates/
   core/                     Files every repository gets (dot-github/, dot-editorconfig, ...)
   release/                  semantic-release configuration, release and preview workflows

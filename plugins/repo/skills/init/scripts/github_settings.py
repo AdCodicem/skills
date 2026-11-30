@@ -249,8 +249,20 @@ def _target() -> dict:
     return {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}}
 
 
-def ruleset_body(checks: list[str], release_app_id: int | None, admin_bypass: str = "none") -> dict:
-    """`main`, for everyone: what bots and people alike must respect."""
+def ruleset_body(
+    checks: list[str],
+    release_app_id: int | None,
+    admin_bypass: str = "none",
+    code_scanning: bool = False,
+) -> dict:
+    """`main`, for everyone: what bots and people alike must respect.
+
+    The `CodeQL` check is required here too, not only in `main-human-gates`, so
+    every change is evaluated for security weaknesses (OSPS-VM-06.02); a
+    `neutral` result (Dependabot pull requests) passes.
+    """
+    if code_scanning:
+        checks = [*checks, "CodeQL"]
     return {
         "name": RULESET_NAME,
         "target": "branch",
@@ -478,7 +490,7 @@ def plan(
         if admin_bypass is None:
             admin_bypass = default_admin_bypass(profile)
         bodies = [
-            ruleset_body(required, release_app_id, admin_bypass),
+            ruleset_body(required, release_app_id, admin_bypass, code_scanning),
             human_gates_body(
                 profile, required, code_scanning, release_app_id, bots_app_id, admin_bypass
             ),
