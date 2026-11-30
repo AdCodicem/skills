@@ -108,10 +108,15 @@ where it exists, four questions at most per call).
    `dco` job, `--signoff` to the settings and a CONTRIBUTING section
    ([references/areas/branching-and-commits.md](references/areas/branching-and-commits.md)).
 10. **OpenSSF Best Practices badge**, for open-source profiles at the standard
-    tier and up: which level to aim at (recommended: passing and OSPS Baseline
-    level 2, which a repository built to this standard nearly meets). Level 2
-    adds the DCO module, `GOVERNANCE.md`, `ARCHITECTURE.md` and
-    `docs/security-assessment.md` ([references/bestpractices.md](references/bestpractices.md)).
+    tier and up: passing, plus the highest OSPS Baseline level the project can
+    reach. Aim at level 3; when one of its criteria cannot be met (a solo
+    maintainer has no one to approve their merges, OSPS-QA-07.01), settle for
+    level 2; when level 2 cannot be met either (the DCO refused, for example),
+    level 1. Say which level is reachable and why before writing anything.
+    Level 2 adds the DCO module, `GOVERNANCE.md`, `ARCHITECTURE.md` and
+    `docs/security-assessment.md`; level 3 adds the dependency review and the
+    policies of the SECURITY and GOVERNANCE templates
+    ([references/bestpractices.md](references/bestpractices.md)).
 
 Then check what the **GitHub plan** allows for this visibility
 ([references/github-plans.md](references/github-plans.md)) and say upfront

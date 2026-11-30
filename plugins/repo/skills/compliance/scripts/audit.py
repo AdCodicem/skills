@@ -2,7 +2,7 @@
 
 Reads the working tree and, through `gh api`, the repository's settings, then
 prints the facts (collaborators, environments and their secret names,
-repository secrets, rulesets with their checks and bypass actors, installed
+repository-level secret names, rulesets with their checks and bypass actors, installed
 GitHub Apps, workflow jobs) and one finding per check:
 
 - the claim documents exist (GOVERNANCE, SECURITY, CONTRIBUTING, architecture,
@@ -191,6 +191,14 @@ def check_workflows(root: Path, report: Report, documents: str) -> None:
         report.add("workflows", "release.yml: attestations (promised by SECURITY.md)", status)
 
 
+def _listed_names(listing: object) -> list[str]:
+    """The `name` of each entry of a GitHub listing (`{"total_count": n, "<items>": [...]}`)."""
+    if not isinstance(listing, dict):
+        return []
+    entries = next((v for k, v in listing.items() if isinstance(v, list)), [])
+    return [str(entry.get("name")) for entry in entries if isinstance(entry, dict)]
+
+
 def check_github(repo: str, gh: GitHub, report: Report, governance: str, root: Path) -> bool:
     info = gh.get(f"repos/{repo}")
     if not isinstance(info, dict):
@@ -216,12 +224,8 @@ def check_github(repo: str, gh: GitHub, report: Report, governance: str, root: P
     )
     report.facts["environments"] = {}
     for env in envs:
-        secrets = gh.get(f"repos/{repo}/environments/{env}/secrets")
-        names = (
-            [s["name"] for s in (secrets or {}).get("secrets", [])]
-            if isinstance(secrets, dict)
-            else []
-        )
+        # Only the names GitHub lists; the API never returns values.
+        names = _listed_names(gh.get(f"repos/{repo}/environments/{env}/secrets"))
         report.facts["environments"][env] = names
         report.add(
             "access",
@@ -231,13 +235,8 @@ def check_github(repo: str, gh: GitHub, report: Report, governance: str, root: P
         for name in names:
             status = "ok" if name in governance else "drift"
             report.add("access", f"secret {env}/{name} in GOVERNANCE.md", status)
-    repo_secrets = gh.get(f"repos/{repo}/actions/secrets")
-    names = (
-        [s["name"] for s in (repo_secrets or {}).get("secrets", [])]
-        if isinstance(repo_secrets, dict)
-        else []
-    )
-    report.facts["repository_secrets"] = names
+    names = _listed_names(gh.get(f"repos/{repo}/actions/secrets"))
+    report.facts["repository_level"] = names
     for name in names:
         report.add("access", f"repository secret {name}", "drift", "secrets belong in environments")
     rulesets = gh.get(f"repos/{repo}/rulesets")

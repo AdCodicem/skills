@@ -2,10 +2,28 @@
 
 The [OpenSSF Best Practices badge](https://www.bestpractices.dev/) is a
 self-certification questionnaire: "passing" (67 criteria), then OSPS Baseline
-levels 1 and 2 (24 and 19 criteria, cumulative), silver and gold. A repository
-built to this standard meets almost all of passing and OSPS Baseline levels
-1 and 2; the skill proposes it for open-source profiles at the standard tier
-and up, and fills the answers for the maintainer to review.
+levels 1, 2 and 3 (24, 19 and 21 criteria, cumulative), silver and gold. The
+skill proposes it for open-source profiles at the standard tier and up, and
+fills the answers for the maintainer to review.
+
+## Which Baseline level
+
+Aim at the highest level the project can truly meet, never at a claim:
+
+1. **Level 3** when every criterion can be met: it needs a non-author
+   approval on every merge (OSPS-QA-07.01), so at least two maintainers who
+   review each other (the `main-human-gates` approval of team profiles), plus
+   the dependency review and the level 3 policies.
+2. **Level 2** otherwise, which a repository built to this standard meets
+   with the DCO module and the governance, architecture and security
+   assessment documents. A solo maintainer stops here: answer the level 3
+   criteria anyway (all but OSPS-QA-07.01 can be met), so the gap is one
+   criterion.
+3. **Level 1** when level 2 cannot be met, for example when the maintainer
+   refuses the DCO (OSPS-LE-01.01) or keeps no governance document.
+
+Tell the user which level is reachable and which criterion stops the next
+one, before writing any file.
 
 ## Steps
 
