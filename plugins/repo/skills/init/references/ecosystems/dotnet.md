@@ -176,8 +176,11 @@ generators, test helpers) in `docfx.json`.
   nuget.org profile name, not the email, in `release-publish.yml`
   (`{{nuget-user}}`). For a private repository, the policy stays temporarily
   active for 7 days until a first publish locks it to the repository.
+  **Walk the user through it** with
+  [guides/nuget-trusted-publishing.md](../guides/nuget-trusted-publishing.md),
+  which also migrates a repository that still pushes with an API key.
 - Optional: reserve the package ID prefix on nuget.org, so the packages show
-  the verified mark and no one else can publish under the prefix.
+  the verified mark and no one else can publish under the prefix (same guide).
 - Enable two-factor authentication on the nuget.org account.
 
 ## Audit checklist
@@ -192,4 +195,8 @@ generators, test helpers) in `docfx.json`.
 - One `.slnx` solution.
 - Tests run on MTP with coverage; integration tests use Testcontainers.
 - `EnablePackageValidation` on, with the baseline wired to the last release.
-- Packages pushed with trusted publishing, never with a stored API key.
+- Packages pushed with trusted publishing, never with a stored API key:
+  `detect.py` lists `nuget` in the publishing workflow's `trusted_publishing`
+  and no `NUGET_*` secret in any workflow's `registry_secrets`. A stored key is
+  a **change** item: nuget.org caps new API keys at 30 days, so it breaks
+  within a month of each rotation; migrate with the guide.

@@ -162,6 +162,8 @@ the jobs that push it.
   need no App.
 - Register the trusted publisher on each registry: repository, workflow file
   `release.yml` (and `preview.yml`), environment `release` (and `preview`).
+  For nuget.org, guide the user step by step with
+  [guides/nuget-trusted-publishing.md](../guides/nuget-trusted-publishing.md).
   npm stages stable releases by default for configurations created since
   2026-09-03: each stable release then waits for a 2FA approval on npmjs.com
   ([node](../ecosystems/node.md)).

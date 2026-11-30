@@ -107,6 +107,34 @@ def test_standard_files_and_workflows(tmp_path):
     assert result["release"] == {"tools": ["semantic-release"]}
 
 
+def test_registry_secrets_and_trusted_publishing(tmp_path):
+    write(
+        tmp_path / ".github/workflows/publish.yml",
+        "on: push\njobs:\n  a:\n    steps:\n"
+        "      - run: dotnet nuget push x.nupkg --api-key ${{ secrets.NUGET_API_KEY }}\n"
+        "      - run: npm publish\n        env:\n"
+        "          NODE_AUTH_TOKEN: ${{ secrets.npm_token }}\n",
+    )
+    write(
+        tmp_path / ".github/workflows/release.yml",
+        "on: workflow_dispatch\njobs:\n  a:\n    steps:\n"
+        "      - uses: NuGet/login@v1\n        with:\n          user: me\n"
+        "      - uses: pypa/gh-action-pypi-publish@release/v1\n",
+    )
+
+    workflows = {
+        w["file"]: w
+        for w in detect.detect(tmp_path, use_github=False, runner=no_commands)["workflows"]
+    }
+
+    publish = workflows[".github/workflows/publish.yml"]
+    assert publish["registry_secrets"] == ["NPM_TOKEN", "NUGET_API_KEY"]
+    assert publish["trusted_publishing"] == []
+    release = workflows[".github/workflows/release.yml"]
+    assert release["registry_secrets"] == []
+    assert release["trusted_publishing"] == ["nuget", "pypi"]
+
+
 def test_github_context_and_profile_suggestion():
     responses = {
         ("gh", "api", "repos/me/lib"): json.dumps(

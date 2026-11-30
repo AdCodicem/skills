@@ -8,7 +8,9 @@ Prints JSON with:
   (library, application, cli, tooling, infrastructure);
 - `files`: every standard file of the fixed core, present or missing;
 - `workflows`: the workflow files and what they trigger on, with the risky
-  triggers flagged (`pull_request_target`);
+  triggers flagged (`pull_request_target`), the long-lived registry secrets
+  they read (`NUGET_API_KEY`, `NPM_TOKEN`, `PYPI_API_TOKEN`...) and the
+  registries they already reach through trusted publishing (OIDC);
 - `release` and `dependencies`: the release tool and the dependency bots in place;
 - `git`: the default branch, the GitHub remote, whether the history is empty;
 - `github`: visibility, owner type, plan, merge settings, when `gh` is
@@ -264,6 +266,17 @@ def workflow_triggers(text: str) -> list[str]:
     return []
 
 
+# Secrets that hold a long-lived registry credential: trusted publishing (OIDC)
+# replaces every one of them.
+REGISTRY_SECRET = re.compile(
+    r"secrets\.((?:NUGET|NPM|NODE_AUTH|PYPI|TWINE)[A-Z0-9_]*)", re.IGNORECASE
+)
+TRUSTED_PUBLISHING = {
+    "nuget": re.compile(r"uses:\s*['\"]?NuGet/login@", re.IGNORECASE),
+    "pypi": re.compile(r"uses:\s*['\"]?pypa/gh-action-pypi-publish@", re.IGNORECASE),
+}
+
+
 def detect_workflows(root: Path) -> list[dict]:
     folder = root / ".github" / "workflows"
     workflows = []
@@ -277,6 +290,14 @@ def detect_workflows(root: Path) -> list[dict]:
                 "pull_request_target": "pull_request_target" in triggers,
                 "unpinned_actions": len(
                     re.findall(r"uses:\s*['\"]?[\w.-]+/[\w./-]+@(?![0-9a-f]{40})", text)
+                ),
+                "registry_secrets": sorted(
+                    {name.upper() for name in REGISTRY_SECRET.findall(text)}
+                ),
+                "trusted_publishing": sorted(
+                    registry
+                    for registry, pattern in TRUSTED_PUBLISHING.items()
+                    if pattern.search(text)
                 ),
             }
         )
