@@ -20,6 +20,8 @@ Settings:
 - secret scanning and push protection, private vulnerability reporting,
   immutable releases, Discussions, where allowed; CodeQL default setup off,
   because the `codeql.yml` workflow runs advanced setup;
+- the About box: description, website and topics, filled while empty and never
+  overwritten (topics are only added);
 - environments (`release`, `preview`, `staging`, `production`) limited to the
   default branch, with required reviewers where the plan has them.
 
@@ -30,7 +32,8 @@ Usage:
     python3 scripts/github_settings.py --repo OWNER/NAME --profile PROFILE
         [--tier minimal|standard|complete] [--environment NAME ...]
         [--reviewer LOGIN] [--release-app-id ID] [--bots-app-id ID]
-        [--check NAME ...] [--code-security] [--apply] [--json]
+        [--check NAME ...] [--code-security] [--admin-bypass pull-request|none]
+        [--description TEXT] [--homepage URL] [--topic NAME ...] [--apply] [--json]
 
 Exit codes: 0 nothing to change or everything applied, 1 changes pending (plan
 only) or some changes failed, 2 the repository cannot be read.
@@ -143,6 +146,58 @@ def _compare(
 ) -> Change:
     action = "ok" if current == desired else "change"
     return Change(area, setting, current, desired, action, **request)  # type: ignore[arg-type]
+
+
+TOPIC = re.compile(r"^[a-z0-9][a-z0-9-]{0,49}$")
+MAX_TOPICS = 20
+
+
+def about_changes(
+    info: dict,
+    endpoint: str,
+    description: str | None,
+    homepage: str | None,
+    topics: list[str] | None,
+) -> list[Change]:
+    """The About box: filled when empty, never overwritten; topics only added."""
+    changes: list[Change] = []
+    for key, value, flag in (
+        ("description", description, "--description"),
+        ("homepage", homepage, "--homepage"),
+    ):
+        current = info.get(key) or ""
+        if value is None:
+            if not current and key == "description":
+                changes.append(_skip("about", key, f"empty: pass {flag}"))
+            continue
+        if current and current != value:
+            change = Change("about", key, current, value, "ok")
+            change.reason = "kept the current value; change it in the repository settings"
+            changes.append(change)
+            continue
+        changes.append(
+            _compare(
+                "about", key, current, value, method="PATCH", endpoint=endpoint, body={key: value}
+            )
+        )
+    current_topics = sorted(info.get("topics") or [])
+    if topics is None:
+        if not current_topics:
+            changes.append(_skip("about", "topics", "none: pass --topic (repeat)"))
+    else:
+        desired = sorted(set(current_topics) | set(topics))[:MAX_TOPICS]
+        changes.append(
+            _compare(
+                "about",
+                "topics",
+                current_topics,
+                desired,
+                method="PUT",
+                endpoint=f"{endpoint}/topics",
+                body={"names": desired},
+            )
+        )
+    return changes
 
 
 def _skip(area: str, setting: str, reason: str, desired: object = None) -> Change:
@@ -330,6 +385,9 @@ def plan(
     code_security: bool = False,
     bots_app_id: int | None = None,
     admin_bypass: str | None = None,
+    description: str | None = None,
+    homepage: str | None = None,
+    topics: list[str] | None = None,
 ) -> tuple[dict, list[Change]]:
     response = gh.get(f"repos/{repo}")
     if response.status != 200 or not isinstance(response.data, dict):
@@ -386,6 +444,7 @@ def plan(
                 body=body,
             )
         )
+    changes += about_changes(info, endpoint, description, homepage, topics)
     if oss and tier != "minimal":
         changes.append(
             _compare(
@@ -723,6 +782,14 @@ def format_plan(context: dict, changes: list[Change]) -> str:
     return "\n".join(lines)
 
 
+def _topic(value: str) -> str:
+    if not TOPIC.match(value):
+        raise argparse.ArgumentTypeError(
+            f"{value!r}: topics are lowercase letters, digits and hyphens, at most 50 characters"
+        )
+    return value
+
+
 def main(argv: list[str] | None = None, gh: GitHub | None = None) -> int:
     parser = argparse.ArgumentParser(description="Plan and apply repository settings.")
     parser.add_argument("--repo", required=True, help="OWNER/NAME")
@@ -750,6 +817,11 @@ def main(argv: list[str] | None = None, gh: GitHub | None = None) -> int:
         help="let admins merge a pull request past both rulesets (default: pull-request for "
         "personal profiles, none for company ones); never a direct push",
     )
+    parser.add_argument("--description", help="the About description, set only while it is empty")
+    parser.add_argument("--homepage", help="the About website, set only while it is empty")
+    parser.add_argument(
+        "--topic", action="append", type=_topic, help="an About topic to add (repeat)"
+    )
     parser.add_argument("--apply", action="store_true", help="make the changes")
     parser.add_argument("--json", action="store_true", help="print JSON")
     args = parser.parse_args(argv)
@@ -768,6 +840,9 @@ def main(argv: list[str] | None = None, gh: GitHub | None = None) -> int:
             args.code_security,
             args.bots_app_id,
             args.admin_bypass,
+            args.description,
+            args.homepage,
+            args.topic,
         )
     except RuntimeError as exc:
         print(f"error: {exc}", file=sys.stderr)

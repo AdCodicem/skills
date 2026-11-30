@@ -174,8 +174,20 @@ python3 scripts/github_settings.py --repo <owner>/<name> --profile <profile> [op
 It reads the current settings, prints what it would change (the `main` and
 `main-human-gates` rulesets, merge options, private vulnerability reporting,
 secret scanning and push protection, immutable releases, CodeQL default setup
-off, workflow token permissions, SHA pinning policy, environments), skips what
-the plan does not allow and says why. Show the plan to the user; run it again with `--apply` only
+off, workflow token permissions, SHA pinning policy, environments, the About
+box), skips what the plan does not allow and says why.
+
+The About box (the description, website and topics shown on the repository
+page) is filled only while empty and never overwritten; topics are only added.
+When the plan reports it empty, propose and pass:
+
+- `--description`: the README's one-sentence description, at most 350
+  characters, without badges or Markdown;
+- `--homepage`: the documentation site, the package page (nuget.org, npm,
+  PyPI) or the deployed application, when there is one;
+- `--topic`, repeated: three to eight lowercase topics for the ecosystems, the
+  project kind and the domain (`dotnet`, `csharp`, `typescript`, `python`,
+  `library`, `cli`, ...), so the repository can be found by topic. Show the plan to the user; run it again with `--apply` only
 after they agree. Options and what each setting does:
 [references/settings.md](references/settings.md). Without `gh`, give the user
 the same list as manual steps.
