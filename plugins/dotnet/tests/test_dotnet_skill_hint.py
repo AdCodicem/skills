@@ -54,6 +54,9 @@ def event(prompt: str, cwd: Path | str = "") -> dict:
         ("Évite la primitive obsession dans ce code C#", {"value-objects"}),
         ("Add a Postgres and Redis to the AppHost of this solution", {"aspire"}),
         ("Ajoute Aspire à cette solution", {"aspire"}),
+        ("Create a new .NET web API solution for orders", {"solution"}),
+        ("Initialise une solution .NET à l'état de l'art", {"solution"}),
+        ("Replace MediatR in our .NET solution with plain handlers", {"solution"}),
     ],
 )
 def test_dotnet_prompts_get_matching_skills(tmp_path: Path, prompt: str, expected: set) -> None:
@@ -137,3 +140,33 @@ def test_hook_command_finds_a_working_python(tmp_path: Path) -> None:
     )
     assert result.returncode == 0
     assert "dotnet:csharp" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Scaffold the DbContext from the database with dotnet ef dbcontext scaffold",
+        "Initialize the dictionary lazily in this C# class",
+        "Register a new service in the DI container of this ASP.NET Core app",
+        "Add a new projection to this EF Core query",
+        "Create a new client class in this C# project",
+        "Explain the architecture of this C# method",
+        "Add Bootstrap to the Razor page",
+        "Add architecture-tests with ArchUnitNET to this C# project",
+        "Add architecture tests with ArchUnitNET to this C# project",
+    ],
+)
+def test_narrow_prompts_do_not_name_solution(tmp_path: Path, prompt: str) -> None:
+    assert "- dotnet:solution:" not in context(run_hook(event(prompt, tmp_path)))
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Initialise une solution .NET à l’état de l’art",
+        "Scaffold a new API in .NET 10",
+        "Set up the solution architecture for this .NET app",
+    ],
+)
+def test_solution_prompts_name_the_skill(tmp_path: Path, prompt: str) -> None:
+    assert "- dotnet:solution:" in context(run_hook(event(prompt, tmp_path)))

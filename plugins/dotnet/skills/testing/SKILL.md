@@ -144,7 +144,9 @@ integration tests in separate projects so the fast suite runs without Docker.
   `stryker-config.json`; run them once. Ask before switching the repository's
   test runner or adding CI jobs: they affect every developer. CI workflow files
   belong to `/repo:init`; give it the job definitions from
-  [references/mutation-testing.md](references/mutation-testing.md).
+  [references/mutation-testing.md](references/mutation-testing.md). When a
+  whole solution is being created or updated, `solution`
+  (`/dotnet:solution`) runs this mode for the tier it chose.
 - **Review tests**: report, in order, tests that call real third-party services
   or depend on the clock or ordering, tests of private methods, weak assertions
   (only `NotBeNull`, no assertion), commercial or stale packages, then naming.

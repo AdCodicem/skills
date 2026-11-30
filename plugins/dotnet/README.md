@@ -20,6 +20,7 @@ the language-agnostic [`repo`](../repo) plugin: `/repo:init`.
 
 | Type | Name | Surfaces | Description |
 | --- | --- | --- | --- |
+| Skill | `/dotnet:solution` | Claude Code | Initialize or update a .NET solution (web API, worker, NuGet library, CLI) by tier: architecture, CQRS, APIs, auth, observability, Aspire, data and audit fields, test projects, license policy; audit, plan, then approved changes |
 | Skill | `/dotnet:csharp` | Claude Code | C# 14/15 features (and the C# 12/13 baseline) for the project's target; owns the target detection script |
 | Skill | `/dotnet:runtime-libraries` | Claude Code | .NET 10/11 BCL and runtime: JSON, LINQ, collections, IO, processes, cryptography, performance guidance |
 | Skill | `/dotnet:aspnetcore` | Claude Code | ASP.NET Core 10/11: Minimal APIs, validation, OpenAPI, auth, CSRF, observability (Blazor excluded) |
@@ -40,6 +41,7 @@ the language-agnostic [`repo`](../repo) plugin: `/repo:init`.
 The skills trigger on their own while Claude writes or reviews C# code, and on
 explicit requests:
 
+- "Create a new .NET web API solution" or "Mets cette solution .NET à l'état de l'art" (`solution`)
 - "Add a POST endpoint with validation to this API" (`aspnetcore`, `csharp`)
 - "Review this class" or "Modernise ce code C#" (`csharp`)
 - "Add a FastEndpoints endpoint to create an order" or "Migre cette API vers FastEndpoints 9" (`fastendpoints`)

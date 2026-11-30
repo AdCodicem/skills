@@ -43,6 +43,10 @@ State the trade-offs before adopting it, or when asked to compare:
 When asked to migrate a Minimal API project to FastEndpoints, list these costs
 and the endpoints affected first, and migrate after agreement.
 
+When the whole solution is being created or brought up to date, `solution`
+(`/dotnet:solution`) decides the API style, the architecture and the
+cross-cutting setup; this skill then writes the FastEndpoints part.
+
 ## Before writing code
 
 1. **Detect the target** (use `python` if `python3` is missing):
