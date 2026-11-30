@@ -175,6 +175,12 @@ never overwrite a workflow, `.editorconfig`, `LICENSE` or release
 configuration silently. Ask which areas to apply now and which to skip; a
 wholesale rewrite of someone's CI is a hard-to-reverse change.
 
+An item that builds a container image names its whole chain, because each link
+is a separate decision: build without a token, Grype scan with the tier's
+threshold, **SARIF upload to code scanning** (or the job log where the GitHub
+plan has no code scanning), push, attestation
+([ghcr](references/deploy/ghcr.md)).
+
 ### 5. Apply
 
 Apply area by area, in this order, one commit per area with a Conventional
