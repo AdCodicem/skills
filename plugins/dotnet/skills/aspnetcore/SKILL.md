@@ -27,7 +27,9 @@ are out of support. Blazor components are out of scope.
    controllers, route groups, authentication scheme, OpenAPI package (built-in
    `Microsoft.AspNetCore.OpenApi` or Swashbuckle/NSwag), validation library.
    Extend the existing approach; propose a switch only when asked or when the
-   current one is obsolete.
+   current one is obsolete. When the project references FastEndpoints, also
+   load the `fastendpoints` skill: its OpenAPI, validation and error-handling
+   rules win over the Minimal API ones below for FastEndpoints endpoints.
 3. **Load the reference you need**:
    - [references/aspnetcore-10.md](references/aspnetcore-10.md): validation, SSE, OpenAPI 3.1, passkeys, cookie 401/403, JSON Patch, obsoletions.
    - [references/aspnetcore-11.md](references/aspnetcore-11.md): automatic CSRF, async validation, unions in JSON, OpenAPI 3.2, SignalR, OpenTelemetry, Kestrel.
