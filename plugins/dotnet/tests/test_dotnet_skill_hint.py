@@ -46,6 +46,14 @@ def event(prompt: str, cwd: Path | str = "") -> dict:
         ("Upgrade this solution to .NET 10", {"migrate"}),
         ("Fix NU1903 in our csproj", {"tooling"}),
         ("Modernise ce code C# s'il te plaît", {"csharp"}),
+        ("Write xUnit tests for this C# OrderService", {"testing", "tooling"}),
+        ("Set up Stryker mutation testing for our .NET solution", {"testing"}),
+        ("Écris les tests d'intégration de cette API ASP.NET Core", {"testing", "aspnetcore"}),
+        ("Wrap this email string in a value object in our .NET 10 API", {"value-objects"}),
+        ("Fix VO0010 in this C# file", {"value-objects"}),
+        ("Évite la primitive obsession dans ce code C#", {"value-objects"}),
+        ("Add a Postgres and Redis to the AppHost of this solution", {"aspire"}),
+        ("Ajoute Aspire à cette solution", {"aspire"}),
     ],
 )
 def test_dotnet_prompts_get_matching_skills(tmp_path: Path, prompt: str, expected: set) -> None:
@@ -53,6 +61,33 @@ def test_dotnet_prompts_get_matching_skills(tmp_path: Path, prompt: str, expecte
     assert "dotnet plugin" in text
     for skill in expected:
         assert f"- dotnet:{skill}:" in text
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    ["Add a FastEndpoints endpoint to create an order", "Migre cette API vers FastEndpoints 9"],
+)
+def test_fastendpoints_prompts_name_the_skill(tmp_path: Path, prompt: str) -> None:
+    assert "- dotnet:fastendpoints:" in context(run_hook(event(prompt, tmp_path)))
+
+
+def test_minimal_api_prompts_do_not_name_fastendpoints(tmp_path: Path) -> None:
+    text = context(run_hook(event("Add a POST endpoint to my ASP.NET Core minimal API", tmp_path)))
+    assert "- dotnet:aspnetcore:" in text
+    assert "fastendpoints" not in text
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Add a health check for the DbContext",
+        "Write an EF Core query on our Postgres DbContext",
+    ],
+)
+def test_infrastructure_words_alone_do_not_hint_aspire(tmp_path: Path, prompt: str) -> None:
+    text = context(run_hook(event(prompt, tmp_path)))
+    assert "dotnet plugin" in text
+    assert "- dotnet:aspire:" not in text
 
 
 @pytest.mark.parametrize(

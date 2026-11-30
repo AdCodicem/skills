@@ -18,8 +18,10 @@ DOTNET_PROMPT = re.compile(
     r"(?<![\w#])C#(?![\w#])|\.NET\b|\bdotnet\b|\bnet\d{1,2}\.\d\b|\bcsproj\b|\.slnx?\b"
     r"|\bASP\.NET\b|\bEF\s?Core\b|\bEntity\s?Framework\b|\bDbContext\b|\bNuGet\b|\bMSBuild\b"
     r"|\bRoslyn\b|\bIAsyncEnumerable\b|\bxUnit\b|\bMSTest\b|\bNUnit\b|\bBlazor\b|\bRazor\b"
+    r"|\bFastEndpoints\b"
     r"|\bSystem\.(?:Text|Linq|IO|Net|Security|Collections|Threading)\b|\bLangVersion\b"
-    r"|\bTargetFramework\b|\bglobal\.json\b",
+    r"|\bTargetFramework\b|\bglobal\.json\b"
+    r"|\bAspire\b|\bAppHost\b|\bServiceDefaults\b",
     re.IGNORECASE,
 )
 
@@ -47,6 +49,25 @@ SKILLS = {
         "SDK, CLI, csproj and props files, NuGet, tests, C# scripts",
         r"csproj|\.props|global\.json|nuget|nu\d{4}|dotnet (?:run|test|build|tool|new|sln|package)|"
         r"slnx?|msbuild|xunit|mstest|nunit|testing\.platform|script|dnx|analy[sz]er",
+    ),
+    "fastendpoints": (
+        "FastEndpoints 9 endpoints, groups, validation, OpenAPI, job queues, tests, upgrades",
+        r"fast\s?-?endpoints",
+    ),
+    "testing": (
+        "writing or setting up unit, integration, mutation and architecture tests",
+        r"\btest|mock|substitut|\bstub|fake\s?time|stryker|mutation|testcontainers|wiremock|"
+        r"respawn|assertion|archunit|coverage|xunit|nunit|mstest|bogus",
+    ),
+    "value-objects": (
+        "value objects and strongly typed ids with AdCodicem.ValueObjects, VO00xx diagnostics",
+        r"value\s?objects?|valueobject|objets? valeurs?|primitive obsession|"
+        r"strongly[\s-]typed\s?ids?|entityid|\bvo\d{4}\b|domain (?:type|primitive)|"
+        r"createdby|modifiedby|audit (?:field|column)",
+    ),
+    "aspire": (
+        "Aspire AppHost, ServiceDefaults, local databases, caches, identity, brokers, publish",
+        r"aspire|apphost|service\s?defaults",
     ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",

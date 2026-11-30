@@ -8,7 +8,9 @@ Prints JSON with:
   (library, application, cli, tooling, infrastructure);
 - `files`: every standard file of the fixed core, present or missing;
 - `workflows`: the workflow files and what they trigger on, with the risky
-  triggers flagged (`pull_request_target`);
+  triggers flagged (`pull_request_target`), the long-lived registry logins
+  they read (`NUGET_API_KEY`, `NPM_TOKEN`, `PYPI_API_TOKEN`...) and the
+  registries they already reach through trusted publishing (OIDC);
 - `release` and `dependencies`: the release tool and the dependency bots in place;
 - `git`: the default branch, the GitHub remote, whether the history is empty;
 - `github`: visibility, owner type, plan, merge settings, when `gh` is
@@ -264,6 +266,21 @@ def workflow_triggers(text: str) -> list[str]:
     return []
 
 
+# Secrets that hold a long-lived registry credential: trusted publishing (OIDC)
+# replaces every one of them.
+REGISTRY_LOGIN = re.compile(
+    r"secrets\.((?:NUGET|NPM|NODE_AUTH|PYPI|TWINE)[A-Z0-9_]*)", re.IGNORECASE
+)
+# The registries a workflow reaches through OIDC, recognized by the action it
+# uses. Names and patterns are kept apart: CodeQL took the pattern of the NuGet
+# action for sensitive data and flagged the registry names printed with it.
+OIDC_REGISTRIES = ("nuget", "pypi")
+OIDC_ACTIONS = (
+    re.compile(r"uses:\s*['\"]?NuGet/login@", re.IGNORECASE),
+    re.compile(r"uses:\s*['\"]?pypa/gh-action-pypi-publish@", re.IGNORECASE),
+)
+
+
 def detect_workflows(root: Path) -> list[dict]:
     folder = root / ".github" / "workflows"
     workflows = []
@@ -278,6 +295,12 @@ def detect_workflows(root: Path) -> list[dict]:
                 "unpinned_actions": len(
                     re.findall(r"uses:\s*['\"]?[\w.-]+/[\w./-]+@(?![0-9a-f]{40})", text)
                 ),
+                "registry_logins": sorted({name.upper() for name in REGISTRY_LOGIN.findall(text)}),
+                "trusted_publishing": [
+                    OIDC_REGISTRIES[index]
+                    for index, action in enumerate(OIDC_ACTIONS)
+                    if action.search(text)
+                ],
             }
         )
     return workflows
