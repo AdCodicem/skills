@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '^(?![\s\S]*(?:SwaggerDocument\(|UseSwaggerGen\())[\s\S]*FastEndpoints\.OpenApi[\s\S]*MapOpenApi\(\)'
+pattern: '^(?=[\s\S]*FastEndpoints\.OpenApi\b(?!\.))(?=[\s\S]*\.OpenApiDocument\()(?=[\s\S]*MapOpenApi\(\))'
 target: last_message
 ---

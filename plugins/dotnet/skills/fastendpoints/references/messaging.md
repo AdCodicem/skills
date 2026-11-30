@@ -167,7 +167,8 @@ public sealed class JobStorageProvider(IDbContextFactory<JobsDbContext> factory,
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException) when (job.IdempotencyKey is not null)
+        catch (DbUpdateException ex) when (job.IdempotencyKey is not null
+                                            && ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             var existing = await db.Jobs.AsNoTracking()
                 .SingleAsync(j => j.QueueID == job.QueueID && j.IdempotencyKey == job.IdempotencyKey, ct);
@@ -226,6 +227,9 @@ public sealed class JobStorageProvider(IDbContextFactory<JobsDbContext> factory,
 }
 ```
 
+- Catch only the unique violation (Npgsql `23505` above; SQL Server
+  `SqlException` numbers 2601 and 2627): any other `DbUpdateException` must
+  surface.
 - Register the factory: `builder.Services.AddPooledDbContextFactory<JobsDbContext>(o => o.UseNpgsql(...))`
   (or the Aspire client integration), and keep jobs in their own context or
   schema, with migrations.
@@ -285,8 +289,10 @@ Idempotency(o =>
 });
 ```
 
-- Built on the output cache middleware: `AddOutputCache()` (or the Redis store)
-  and `UseOutputCache()` before `UseFastEndpoints()` are required.
+- Built on the output cache middleware: `AddIdempotency()` registers the output
+  cache with the `IdempotencyPolicy` (`AddOutputCache()` alone is not enough),
+  the Redis store replaces the in-memory one, and `UseOutputCache()` must come
+  before `UseFastEndpoints()`.
 - A missing or repeated key answers 400. The key format is free; document it
   (UUID). `Idempotency-Key` is an IETF draft, not an RFC.
 - `Authorization` and `User-Agent` are default additional headers: responses
@@ -295,9 +301,9 @@ Idempotency(o =>
 - Body hashing buffers the request: enable it only on endpoints where a
   duplicate does harm (create, charge, send). `IgnoreRequestBody = true` avoids
   the buffering when clients never reuse a key.
-- It deduplicates **completed** requests: two concurrent requests with the same
-  key can both run. For money or other non-repeatable side effects, use
-  financial mode.
+- Output cache locking makes concurrent identical requests run once on one
+  instance, but not across instances: two instances can both run the same
+  request. For money or other non-repeatable side effects, use financial mode.
 
 ## Financial idempotency
 
@@ -307,13 +313,13 @@ with `Retry-After`, a reused key with another payload gets 422, and an
 uncertain outcome is never retried automatically.
 
 ```csharp
-builder.Services.AddFastEndpoints().AddFinancialIdempotency(c =>
-{
-    c.CallerScope = ctx => ctx.User.FindFirst("sub")?.Value;    // stable caller id from validated auth
-    c.DefaultDuration = TimeSpan.FromHours(24);
-    c.DefaultUnreplayableRetention = TimeSpan.FromDays(7);
-});
-builder.Services.AddSingleton<IFinancialIdempotencyStore, PostgresFinancialIdempotencyStore>();  // your durable store
+builder.Services.AddFastEndpoints()
+    .AddFinancialIdempotency<PostgresFinancialIdempotencyStore>(c =>   // your durable IFinancialIdempotencyStore
+    {
+        c.CallerScope = ctx => ctx.User.FindFirst("sub")?.Value;      // stable caller id from validated auth
+        c.DefaultDuration = TimeSpan.FromHours(24);
+        c.DefaultUnreplayableRetention = TimeSpan.FromDays(7);
+    });
 
 app.UseAuthentication().UseAuthorization()
    .UseFinancialIdempotency()

@@ -99,8 +99,9 @@ builder.Services
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("orders:write", p => p.RequireAuthenticatedUser().RequireClaim("scope", "orders:write"));
 builder.Services.AddRateLimiter(o => o.AddTokenBucketLimiter("per-client", l => { /* ... */ }));
-builder.Services.AddOutputCache();            // also required by Idempotency()
+builder.Services.AddOutputCache();
 builder.Services.AddFastEndpoints()
+    .AddIdempotency()                          // only if endpoints call Idempotency(): registers its output cache policy
     .OpenApiDocument(o => { o.DocumentName = "v1"; o.Title = "Orders API"; o.ShortSchemaNames = true; });
 
 var app = builder.Build();
@@ -146,7 +147,8 @@ public sealed class CreateOrderEndpoint(OrdersDbContext db, TimeProvider time)
         var order = Order.Create(req.CustomerId, req.Lines, time.GetUtcNow());
         db.Orders.Add(order);
         await db.SaveChangesAsync(ct);
-        await Send.CreatedAtAsync<GetOrderEndpoint>(new { id = order.Id }, new CreateOrderResponse(order.Id, order.CreatedAt));
+        await Send.CreatedAtAsync<GetOrderEndpoint>(
+            new { id = order.Id }, new CreateOrderResponse(order.Id, order.CreatedAt), cancellation: ct);
     }
 }
 ```
@@ -189,7 +191,7 @@ Details, union-type handlers and every send method:
   `Options(x => x.RequireRateLimiting("policy"))`. `Throttle()` keys on a
   header the client chooses: fairness only, never protection.
 - **Idempotency**: `Idempotency()` replays cached responses through the output
-  cache middleware; `FinancialIdempotency()` reserves keys for payment-style
+  cache middleware (register it with `AddIdempotency()`); `FinancialIdempotency()` reserves keys for payment-style
   endpoints. Never both on one endpoint ([references/messaging.md](references/messaging.md)).
 - **OpenAPI**: `FastEndpoints.OpenApi` + `OpenApiDocument()` + `MapOpenApi()`,
   never `services.AddOpenApi()` for FastEndpoints documents. A UI (Scalar) is a

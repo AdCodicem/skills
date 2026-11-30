@@ -78,8 +78,8 @@ failures, 400 by default), `ResultAsync(TypedResults.X())`, `StringAsync`,
 - Make the handler return `Task<Void>` and `return await Send.NotFoundAsync();`
   to stop after a conditional response.
 - Assigning `Response` (or its properties) sends 200 automatically.
-- Do not pass `ct` to `Send.*`: they use the handler token (suppress CA2016 if
-  the analyzer nags).
+- `Send.*` methods take an optional `cancellation` argument: pass the handler
+  token (`Send.OkAsync(response, cancellation: ct)`).
 
 ## Groups and global configuration
 
@@ -169,7 +169,7 @@ public sealed class CreateOrderValidator : Validator<CreateOrderRequest>
         RuleFor(x => x.Lines).NotEmpty();
         RuleForEach(x => x.Lines).ChildRules(line => line.RuleFor(l => l.Quantity).InclusiveBetween(1, 1000));
         RuleFor(x => x.DeliverAfter)
-            .MustAsync(async (value, ct) => value is null || value > Resolve<TimeProvider>().GetUtcNow())
+            .Must(value => value is null || value > Resolve<TimeProvider>().GetUtcNow())
             .WithMessage("The delivery date must be in the future.");
     }
 }
@@ -238,7 +238,6 @@ public sealed class SearchOrdersEndpoint(OrdersDbContext db)
         Query("/orders");                      // or [HttpQuery("/orders")] or Verbs(Http.QUERY)
         Group<SalesGroup>();
         Policies("orders:read");
-        Options(x => x.CacheOutput(p => p.Expire(TimeSpan.FromSeconds(30))));  // optional
     }
 
     public override async Task HandleAsync(SearchOrdersRequest req, CancellationToken ct) { /* ... */ }
@@ -253,6 +252,10 @@ public sealed class SearchOrdersEndpoint(OrdersDbContext db)
 - Clients, proxies and CDNs may not know the method yet: keep a `GET` with
   query parameters for simple criteria, and check intermediaries forward
   `QUERY`.
+- Output caching does not apply as is: the default policy caches only
+  `GET`/`HEAD`, and its cache key ignores the body. Caching `QUERY` responses
+  needs a custom `IOutputCachePolicy` that varies by a hash of the body (and by
+  the caller when authenticated).
 - Tests: `QUERYAsync<TEndpoint, TRequest, TResponse>(...)`.
 
 ## OpenAPI
@@ -383,13 +386,19 @@ Options(x => x.RequireRateLimiting("per-client"));
   header. Use it for fairness between well-behaved clients only.
 - Output caching (server side): `Options(x => x.CacheOutput(p => p.Expire(...)))`
   with `AddOutputCache()` and `UseOutputCache()` before `UseFastEndpoints()`.
-  The default policy skips authenticated requests: for per-user caching, vary
-  by user explicitly (`p.VaryByValue(ctx => new("user", ctx.User.FindFirst("sub")?.Value ?? ""))`),
-  and never cache a response that depends on the caller without varying by it.
+  The default policy only caches `GET`/`HEAD` 200 responses to
+  unauthenticated requests without cookies: adding `VaryByValue` to it does
+  not make an authenticated endpoint cacheable. For per-user caching, write a
+  custom `IOutputCachePolicy` that enables caching for those requests and
+  varies by the caller (`sub` claim), register it with
+  `AddOutputCache(o => o.AddPolicy("per-user", new PerUserCachePolicy()))`, and
+  use `CacheOutput("per-user")`. Never cache a response that depends on the
+  caller without varying by it.
 - `ResponseCache(seconds)` only writes `Cache-Control` headers for browsers and
   proxies (needs `UseResponseCaching()`).
-- `Idempotency()` is an output cache policy: it shares the store (use the
-  Redis output cache store with several instances) and needs
+- `Idempotency()` is an output cache policy: `AddFastEndpoints().AddIdempotency()`
+  registers the output cache and the policy, it shares the store (use the
+  Redis output cache store with several instances), and it needs
   `UseOutputCache()` before `UseFastEndpoints()`. Order: rate limiter, then
   output cache, so a replayed request still counts against the limit.
 
