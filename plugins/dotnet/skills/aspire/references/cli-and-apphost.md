@@ -95,8 +95,12 @@ builder.Build().Run();
   file-based `.cs` app. Launch profile:
   `options => options.LaunchProfileName = "https"`, or
   `options => options.ExcludeLaunchProfile = true`.
-- Watch mode (`aspire run --watch`) does not support `DotnetProjectResource`
-  yet. If the team relies on it, say so before migrating.
+- Watch mode (restart on file changes) is the opt-in
+  `aspire config set features.defaultWatchEnabled true` setting, then
+  `aspire run`; the old `aspire run --watch` flag was removed in 13.0. The
+  Aspire watcher does not support `DotnetProjectResource` yet: if the team
+  relies on watch mode, say so before migrating a resource to
+  `AddDotnetProject`.
 - File-based AppHost (`apphost.cs`): `#:package Aspire.Hosting.AppHost@17.0.0`
   and `#:package Aspire.Hosting.Dotnet@17.0.0`, no `#:sdk` directive.
 

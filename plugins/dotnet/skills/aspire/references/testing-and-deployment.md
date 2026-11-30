@@ -29,10 +29,13 @@ public class ApiTests
         using var http = app.CreateHttpClient("api");
         var response = await http.GetAsync("/products", ct);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 }
 ```
+
+Assertions use AwesomeAssertions (the Apache-2.0 fork of FluentAssertions,
+whose version 8+ is commercial), as everywhere in `dotnet:testing`.
 
 - The test project references the AppHost project with a plain
   `ProjectReference`; `Projects.<AppHost>` is still generated for it in 17.0

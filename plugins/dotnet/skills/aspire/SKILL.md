@@ -78,7 +78,7 @@ strings, `OTEL_*` variables), so they also run without the AppHost.
 | `.NET Aspire` naming and `9.x` package versions | `Aspire` 17.x packages; AppHost and integrations need .NET 10+ | 13.0 / 17.0 |
 | `Aspire.Hosting.NodeJs` / `AddNpmApp` | `Aspire.Hosting.JavaScript` (`AddJavaScriptApp`, `AddViteApp`, `AddNextJsApp`) | 13.0 |
 | `Aspire.RabbitMQ.Client.v6`, `Aspire.MongoDB.Driver.v2` | `Aspire.RabbitMQ.Client` (client 7.x), `Aspire.MongoDB.Driver` (driver 3.x) | 17.0 |
-| `Aspire.Azure.AI.OpenAI`, `Aspire.Azure.AI.Inference` | `Aspire.Azure.AI.Extensions.OpenAI`, `Aspire.Azure.AI.Projects` | 17.0 |
+| `Aspire.Azure.AI.OpenAI`, `Aspire.Azure.AI.Inference` (discontinued) | `Aspire.Azure.AI.Extensions.OpenAI`, `Aspire.Azure.AI.Projects` (both **preview** in 17.0) | 17.0 |
 
 TypeScript AppHosts (`apphost.mts`) are supported, and Go AppHosts are in
 preview. Keep the language the repository already uses; for a .NET solution,
@@ -106,8 +106,9 @@ default to a C# AppHost.
   [references/resources.md](references/resources.md)); do not call
   `Database.Migrate()` in the API's `Program.cs`.
 - **Preview packages are opt-in.** `Aspire.Hosting.Keycloak`,
-  `Aspire.Keycloak.Authentication`, `Aspire.Hosting.EntityFrameworkCore` and
-  the 17.0 `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` are preview-only.
+  `Aspire.Keycloak.Authentication`, `Aspire.Hosting.EntityFrameworkCore`,
+  `Aspire.Azure.AI.Extensions.OpenAI`, `Aspire.Azure.AI.Projects` and the 17.0
+  `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` are preview-only.
   Say so, offer the stable alternative, and let the user choose.
 - **Cloud-agnostic by default.** Model infrastructure with the generic
   integrations (`AddPostgres`, `AddRedis`); use Azure-specific resources

@@ -51,8 +51,7 @@ SKILLS = {
     ),
     "aspire": (
         "Aspire AppHost, ServiceDefaults, local databases, caches, identity, brokers, publish",
-        r"aspire|apphost|service\s?defaults|docker[\s-]?compose|local (?:dev|setup|environment)|"
-        r"postgres|redis|keycloak|rabbitmq|kafka|nats|otlp|opentelemetry|health\s?check",
+        r"aspire|apphost|service\s?defaults",
     ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",

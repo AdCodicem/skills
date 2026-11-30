@@ -66,21 +66,31 @@ service: in production the platform sets them to its collector.
 
 ## ASP.NET Core 11 native tracing
 
+This section is the plugin's single rule for ASP.NET Core HTTP instrumentation
+(the `aspnetcore` skill links here). Sources, verified 2026-11-30:
+[breaking change](https://learn.microsoft.com/aspnet/core/breaking-changes/11/http-activity-otel-semconv),
+[ASP.NET Core metrics](https://learn.microsoft.com/aspnet/core/metrics/overview?view=aspnetcore-11.0).
+
 On `net11.0`, ASP.NET Core's own `Microsoft.AspNetCore.Hosting.HttpRequestIn`
-activity and its meters carry the OpenTelemetry HTTP semantic conventions, so
-`OpenTelemetry.Instrumentation.AspNetCore` becomes optional:
+activity and its meters carry the **required** OpenTelemetry HTTP semantic
+conventions, so `OpenTelemetry.Instrumentation.AspNetCore` is optional:
 
 ```csharp
 tracing.AddSource("Microsoft.AspNetCore");
 metrics.AddMeter("Microsoft.AspNetCore.Hosting", "Microsoft.AspNetCore.Server.Kestrel");
 ```
 
-Keep the instrumentation package (the template's choice) unless the user wants
-fewer dependencies: the native activity misses some recommended attributes
-(`client.address`), `url.query` redaction is still in progress, the template's
-health-path filter is lost, and the package also covers SignalR and Blazor.
-Without either, request spans are dropped and parent-based sampling drops their
-children. On `net10.0`, keep the package.
+The native instrumentation is not a drop-in replacement. Decide per service:
+
+| Situation | Use |
+| --- | --- |
+| `net10.0` or older | The package (`AddAspNetCoreInstrumentation()`) |
+| `net11.0`, only the required attributes needed, no request filter | `AddSource("Microsoft.AspNetCore")` + the two meters, no package |
+| `net11.0`, relies on recommended attributes (`client.address`), `url.query` and its redaction, SignalR or Blazor telemetry, or a request `Filter` (such as the ServiceDefaults filter that drops `/health` and `/alive` spans) | The package, at its latest version (it detects the built-in tags and does not duplicate them) |
+
+Aspire ServiceDefaults filter the health endpoints, so they keep the package by
+default (as the 17.0 template does). With neither the package nor the source,
+request spans are dropped and parent-based sampling drops their children.
 
 ## Serilog as the host logging provider
 

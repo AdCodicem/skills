@@ -60,6 +60,19 @@ def test_dotnet_prompts_get_matching_skills(tmp_path: Path, prompt: str, expecte
 @pytest.mark.parametrize(
     "prompt",
     [
+        "Add a health check for the DbContext",
+        "Write an EF Core query on our Postgres DbContext",
+    ],
+)
+def test_infrastructure_words_alone_do_not_hint_aspire(tmp_path: Path, prompt: str) -> None:
+    text = context(run_hook(event(prompt, tmp_path)))
+    assert "dotnet plugin" in text
+    assert "- dotnet:aspire:" not in text
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
         "Write a Python function that parses an ISO 8601 date",
         "What is the capital of Australia?",
         "Initialize this repo for a Node.js CLI",

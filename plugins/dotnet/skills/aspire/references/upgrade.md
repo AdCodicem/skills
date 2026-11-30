@@ -58,8 +58,8 @@ the "What's new" page of each release on aspire.dev has its own section.
   (`WithPipelineStepFactory`, `PipelineStep`). The manifest publisher is legacy.
 - `IDistributedApplicationLifecycleHook` / `AddLifecycleHook` are obsolete: use
   `IDistributedApplicationEventingSubscriber` / `AddEventingSubscriber`.
-- `aspire run --watch` was removed (now the `features.defaultWatchEnabled`
-  setting).
+- `aspire run --watch` was removed: enable watch mode with
+  `aspire config set features.defaultWatchEnabled true`, then `aspire run`.
 
 ## From Aspire 13.x
 
@@ -137,8 +137,8 @@ var api = builder.AddDotnetProject("api", "../Shop.Api/Shop.Api.csproj",
   `DistributedApplicationTestingBuilder.CreateAsync<Projects.AppHost>()`.
 - Do **not** replace `AddAzureFunctionsProject`, `AddMauiProject` or
   `AddSqlProject`.
-- Keep `AddProject` for a resource whose workflow relies on watch mode: the new
-  resource does not support it yet.
+- Keep `AddProject` for a resource whose workflow relies on Aspire watch mode
+  (`features.defaultWatchEnabled`): the new resource does not support it yet.
 - Visual Studio's "Enlist in Aspire orchestration" still generates
   `AddProject<T>`: fix the generated code.
 - Microsoft publishes an agent skill for this step
@@ -150,7 +150,9 @@ var api = builder.AddDotnetProject("api", "../Shop.Api/Shop.Api.csproj",
   `Aspire.RabbitMQ.Client` (RabbitMQ.Client 7.x) and `Aspire.MongoDB.Driver`
   (driver 3.x), and migrate the client code.
 - `Aspire.Azure.AI.OpenAI` / `Aspire.Azure.AI.Inference` discontinued: use
-  `Aspire.Azure.AI.Extensions.OpenAI` or `Aspire.Azure.AI.Projects`.
+  `Aspire.Azure.AI.Extensions.OpenAI` or `Aspire.Azure.AI.Projects`, which are
+  **preview-only** in 17.0: say so, and keep the discontinued package (last
+  stable release) until the user accepts a preview dependency.
 - Required parameters reject empty values: supply one, or call `AsOptional()`
   when empty is valid. Never make a credential optional to pass the check.
 - OpenTelemetry 1.18 halves the OTLP maximum request size to 64 MiB; existing
