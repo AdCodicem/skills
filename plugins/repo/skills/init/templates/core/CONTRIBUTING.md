@@ -4,6 +4,17 @@ Thank you for considering a contribution. This project follows GitHub Flow:
 `main` is always releasable, work happens on short-lived branches, and every
 change lands through a pull request that is squash-merged.
 
+## Report a bug or ask for a feature
+
+1. Search the [open issues](https://github.com/{{owner}}/{{repo}}/issues) first.
+2. Open an issue with the **Bug report** or **Feature request** form:
+   <https://github.com/{{owner}}/{{repo}}/issues/new/choose>. For a bug, give
+   the version, what you did, what you expected and what happened, and the
+   smallest reproduction.
+3. Questions go to Discussions, when they are on.
+
+A security problem never goes in a public issue: follow [SECURITY](SECURITY.md).
+
 ## Set up
 
 ```bash

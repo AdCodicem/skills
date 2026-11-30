@@ -53,6 +53,12 @@ SKILLS = {
         r"\btest|mock|substitut|\bstub|fake\s?time|stryker|mutation|testcontainers|wiremock|"
         r"respawn|assertion|archunit|coverage|xunit|nunit|mstest|bogus",
     ),
+    "value-objects": (
+        "value objects and strongly typed ids with AdCodicem.ValueObjects, VO00xx diagnostics",
+        r"value\s?objects?|valueobject|objets? valeurs?|primitive obsession|"
+        r"strongly[\s-]typed\s?ids?|entityid|\bvo\d{4}\b|domain (?:type|primitive)|"
+        r"createdby|modifiedby|audit (?:field|column)",
+    ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",
         r"upgrad|migrat|retarget|move (?:to|from) \.?net|passe[rz]? (?:en|à)|mont[ée]e de version",

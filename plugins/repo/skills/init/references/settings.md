@@ -21,6 +21,7 @@ python3 scripts/github_settings.py --repo OWNER/NAME --profile personal-oss \
 | `--release-app-id ID` | The release GitHub App's ID: may bypass `main` (to push the changelog commit and the tag) and is exempt from `main-human-gates` |
 | `--bots-app-id ID` | The Renovate App's ID, exempt from `main-human-gates`, so its updates merge without an up-to-date branch, the `CodeQL` check or a review |
 | `--description TEXT`, `--homepage URL`, `--topic NAME` (repeat) | The About box: set only while empty, never overwritten; topics are added to the existing ones, at most 20 |
+| `--signoff` | Requires sign-off on web-based commits (the DCO module) |
 | `--admin-bypass pull-request\|none` | Lets the Admin role merge a pull request past both rulesets ("bypass rules" on the pull request), never push directly; default `pull-request` for personal profiles, `none` for company ones |
 | `--check NAME` | Replaces the default required checks (`gate`, `pr-title`, `workflows`, `pre-commit`) |
 | `--code-security` | The private repository has GitHub Code Security and Secret Protection |

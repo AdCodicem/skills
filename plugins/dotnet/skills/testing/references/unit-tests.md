@@ -265,7 +265,7 @@ var payments = new Faker<Payment>()
 `ValueObjectSamplerOptions` (namespace `AdCodicem.ValueObjects.Testing.Data`,
 `Use<TSelf, TValue>(...)`) registers such generators once for every draw.
 
-See the `value-objects` skill for the value objects themselves.
+See the `value-objects` skill ([../../value-objects/SKILL.md](../../value-objects/SKILL.md#test-data-with-bogus)) for the value objects themselves and their test-data packages.
 
 ## Time: FakeTimeProvider
 

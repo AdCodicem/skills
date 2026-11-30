@@ -49,6 +49,9 @@ def event(prompt: str, cwd: Path | str = "") -> dict:
         ("Write xUnit tests for this C# OrderService", {"testing", "tooling"}),
         ("Set up Stryker mutation testing for our .NET solution", {"testing"}),
         ("Écris les tests d'intégration de cette API ASP.NET Core", {"testing", "aspnetcore"}),
+        ("Wrap this email string in a value object in our .NET 10 API", {"value-objects"}),
+        ("Fix VO0010 in this C# file", {"value-objects"}),
+        ("Évite la primitive obsession dans ce code C#", {"value-objects"}),
     ],
 )
 def test_dotnet_prompts_get_matching_skills(tmp_path: Path, prompt: str, expected: set) -> None:

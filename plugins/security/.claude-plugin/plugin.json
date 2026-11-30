@@ -1,0 +1,13 @@
+{
+  "name": "security",
+  "version": "0.1.0",
+  "description": "Audit and harden an application and its runtime against OWASP ASVS 5.0, the OWASP Top 10:2025, the API Security Top 10 and CIS benchmarks: a language-agnostic core with a .NET module, a gap plan per standard, and fixes applied only with your approval.",
+  "author": {
+    "name": "AdCodicem",
+    "url": "https://github.com/AdCodicem"
+  },
+  "homepage": "https://github.com/AdCodicem/skills/tree/main/plugins/security",
+  "repository": "https://github.com/AdCodicem/skills",
+  "license": "MIT",
+  "keywords": ["security", "owasp", "asvs", "hardening", "threat-modeling", "dotnet"]
+}

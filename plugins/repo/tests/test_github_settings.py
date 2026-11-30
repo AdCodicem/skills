@@ -384,3 +384,13 @@ def test_invalid_topics_are_refused(capsys):
     with pytest.raises(SystemExit):
         gs.main(["--repo", REPO, "--profile", "personal-oss", "--topic", "Not Valid"])
     assert "lowercase" in capsys.readouterr().err
+
+
+def test_signoff_requires_web_commit_signoff():
+    fake = FakeGh(responses())
+    _, changes = gs.plan(gs.GitHub(fake), REPO, "personal-oss", signoff=True)
+    change = changes_by_setting(changes)["web_commit_signoff_required"]
+    assert change.action == "change"
+    assert change.body == {"web_commit_signoff_required": True}
+    _, without = gs.plan(gs.GitHub(FakeGh(responses())), REPO, "personal-oss")
+    assert "web_commit_signoff_required" not in changes_by_setting(without)

@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.5.0](https://github.com/AdCodicem/skills/compare/repo-v0.4.0...repo-v0.5.0) (2026-11-30)
+
+
+### Features
+
+* **repo:** offer DCO sign-off and fill the OpenSSF Best Practices badge ([#36](https://github.com/AdCodicem/skills/issues/36)) ([a193f09](https://github.com/AdCodicem/skills/commit/a193f099c4f4bd63c6956c7871cedf9fe7d4aa74))
+
+## [0.4.0](https://github.com/AdCodicem/skills/compare/repo-v0.3.0...repo-v0.4.0) (2026-11-30)
+
+
+### Features
+
+* **repo:** add an optional project-management module to repo:init ([#34](https://github.com/AdCodicem/skills/issues/34)) ([dbeb07e](https://github.com/AdCodicem/skills/commit/dbeb07e2b233bd69ed1c16382329a5647d81aadc))
+* **repo:** fill the About box of the repository when it is empty ([#28](https://github.com/AdCodicem/skills/issues/28)) ([59b22e5](https://github.com/AdCodicem/skills/commit/59b22e5040f32ba884dd53587d06df968291bd31))
+
 ## [0.3.0](https://github.com/AdCodicem/skills/compare/repo-v0.2.0...repo-v0.3.0) (2026-11-30)
 
 
