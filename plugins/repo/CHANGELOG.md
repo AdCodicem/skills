@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/AdCodicem/skills/compare/repo-v0.6.0...repo-v0.7.0) (2026-11-30)
+
+
+### Features
+
+* **repo:** draw the boundary with dotnet:solution and security:harden, scan container images ([#47](https://github.com/AdCodicem/skills/issues/47)) ([23de296](https://github.com/AdCodicem/skills/commit/23de296a6bc3ff3a30f08000e80d5c88360136f9))
+
 ## [0.6.0](https://github.com/AdCodicem/skills/compare/repo-v0.5.0...repo-v0.6.0) (2026-11-30)
 
 
