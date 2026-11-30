@@ -1,5 +1,9 @@
 # Entity identifiers
 
+> Source: `skills/value-objects/references/identifiers.md` of AdCodicem/AdCodicem.ValueObjects at tag `v0.3.0`,
+> with en-US spelling and plain code fences. On each library release, update it against the CHANGELOG and the
+> documentation, and bump the version here and in `SKILL.md`.
+
 `AdCodicem.ValueObjects.Identifiers` adds public identifiers in the shape everyone recognizes from Stripe:
 `acc_1kcv3ahrz6dmv29gqy5cv`.
 

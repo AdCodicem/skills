@@ -1,5 +1,9 @@
 # Authoring reference
 
+> Source: `skills/value-objects/references/authoring.md` of AdCodicem/AdCodicem.ValueObjects at tag `v0.3.0`,
+> with en-US spelling and plain code fences. On each library release, update it against the CHANGELOG and the
+> documentation, and bump the version here and in `SKILL.md`.
+
 ## `[ValueObject<TValue>]`, option by option
 
 | Option | Type | Default | Effect |

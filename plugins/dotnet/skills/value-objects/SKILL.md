@@ -16,7 +16,8 @@ query-string parameter, never an object wrapper.
 compile error or dead code.
 
 This skill covers AdCodicem.ValueObjects 0.3.0 (MIT, `net10.0`). Documentation:
-<https://adcodicem.github.io/AdCodicem.ValueObjects/>.
+<https://adcodicem.github.io/AdCodicem.ValueObjects/>. The `references/` files come from the library's own skill at
+tag `v0.3.0`: when a new release ships, update them and this file against its CHANGELOG.
 
 ## Before writing code
 
@@ -252,10 +253,15 @@ the signed-in user, plus one known value for the application itself (background 
 Timestamps are `DateTimeOffset`, read from an injected `TimeProvider` so that tests can fix the clock.
 
 ```csharp
+using System.Text.RegularExpressions;
+
 /// <summary>The actor behind a change: the OIDC subject of a user, or the system.</summary>
-[ValueObject<string>(MaxLength = 255)]
-public readonly partial struct UserId
+[ValueObject<string>(MaxLength = 255, Unicode = false)]
+public readonly partial struct UserId : IValueObjectPatternValidator
 {
+    [GeneratedRegex("^[!-~]+$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    public static partial Regex Pattern { get; }   // printable ASCII, no space: holds Unicode = false (VO0047)
+
     [KnownValue(Description = "Changes made by the application itself.")]
     public static readonly UserId System = Known("system");
 }
@@ -273,6 +279,8 @@ public interface ICurrentActor
     UserId Id { get; }
 }
 
+// Reads "sub" as the token carries it: register the handler with
+// builder.Services.AddAuthentication().AddJwtBearer(o => o.MapInboundClaims = false);
 public sealed class HttpCurrentActor(IHttpContextAccessor accessor) : ICurrentActor
 {
     public UserId Id => accessor.HttpContext switch
@@ -286,10 +294,11 @@ public sealed class HttpCurrentActor(IHttpContextAccessor accessor) : ICurrentAc
 ```
 
 - `sub` is opaque, case-sensitive and at most 255 ASCII characters (OpenID Connect Core): keep the default
-  `Ordinal` comparison and never parse it as a `Guid`, even when the provider issues GUIDs. It is unique per issuer
-  only: with several issuers, store the issuer too.
-- The JWT bearer and OpenID Connect handlers rename `sub` to `ClaimTypes.NameIdentifier` unless
-  `MapInboundClaims = false`; read the claim under the name the host actually uses.
+  `Ordinal` comparison, store it non-Unicode, and never parse it as a `Guid`, even when the provider issues GUIDs.
+  It is unique per issuer only: with several issuers, store the issuer too.
+- The JWT bearer and OpenID Connect handlers rename `sub` to `ClaimTypes.NameIdentifier` by default, so the sample
+  above would throw on every authenticated request: set `MapInboundClaims = false` on the handler (as in the
+  comment), or read `ClaimTypes.NameIdentifier` where the host keeps the mapping on.
 - Pick a system value the issuer cannot issue (`system` is not a GUID, nor a 43-character pairwise subject); a job
   that acts for a user carries that user's `UserId` instead.
 - Stamp the fields in one place, a `SaveChangesInterceptor` that takes `ICurrentActor` and `TimeProvider`: for each
@@ -297,7 +306,7 @@ public sealed class HttpCurrentActor(IHttpContextAccessor accessor) : ICurrentAc
   `ModifiedBy`/`ModifiedAt` when `Added` or `Modified`, through `entry.Property(nameof(IAuditable.CreatedBy))
   .CurrentValue`, so the entity keeps private setters. Register it scoped, with `TimeProvider.System` as a
   singleton, and add it in `AddDbContext((sp, options) => options.AddInterceptors(...))`.
-- `ConfigureValueObjects` maps `UserId` to a `nvarchar(255)` / `character varying(255)` column; queries compare it
+- `ConfigureValueObjects` maps `UserId` to a `varchar(255)` / `character varying(255)` column; queries compare it
   directly: `db.Orders.Where(o => o.CreatedBy == UserId.System)`.
 
 ## EF Core conventions

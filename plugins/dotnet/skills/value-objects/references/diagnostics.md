@@ -1,5 +1,9 @@
 # Diagnostics
 
+> Source: `skills/value-objects/references/diagnostics.md` of AdCodicem/AdCodicem.ValueObjects at tag `v0.3.0`,
+> with en-US spelling and plain code fences. On each library release, update it against the CHANGELOG and the
+> documentation, and bump the version here and in `SKILL.md`.
+
 Every rule the generator, the analyzers and the compiler enforce, and what to do about each. `VO0008`, `VO0011`,
 `VO0025`, `VO0026`, `VO0033`, `VO0042`, `VO0044`, `VO0045`, `VO0046` and `VO0047` are warnings; everything else is an error. There is no `VO0012`, and `VO0004`,
 `VO0006`, `VO0013`, `VO0014`, `VO0022` and `VO0029` are retired: they reported options written as text, which no

@@ -1,5 +1,9 @@
 # Integration reference
 
+> Source: `skills/value-objects/references/integrations.md` of AdCodicem/AdCodicem.ValueObjects at tag `v0.3.0`,
+> with en-US spelling and plain code fences. On each library release, update it against the CHANGELOG and the
+> documentation, and bump the version here and in `SKILL.md`.
+
 Install `AdCodicem.ValueObjects` plus the packages for the boundaries the application actually has. Each one is
 closed over the concrete types at start-up, so per-request work is fully typed and allocates nothing extra.
 
