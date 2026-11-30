@@ -4,6 +4,21 @@ Thank you for considering a contribution. This repository follows GitHub Flow:
 `main` is always releasable, work happens on short-lived branches, and every
 change lands through a pull request that is squash-merged.
 
+Who maintains the project and how decisions are made: [GOVERNANCE](GOVERNANCE.md).
+How the pieces fit together: [architecture](docs/architecture.md).
+
+## Report a bug or ask for a feature
+
+1. Search the [open issues](https://github.com/AdCodicem/skills/issues) first.
+2. Open an issue with the **Bug report** or **Feature request** form:
+   <https://github.com/AdCodicem/skills/issues/new/choose>. For a bug, give
+   the plugin and its version (`/plugin`, or the plugin's `CHANGELOG.md`),
+   where it happened (Claude Code, claude.ai, Claude API), what you asked,
+   what you expected and what happened, and the smallest reproduction.
+3. Questions go to [Discussions](https://github.com/AdCodicem/skills/discussions).
+
+A security problem never goes in a public issue: follow [SECURITY](SECURITY.md).
+
 ## Set up
 
 Python 3.11 (the version of the Claude API code execution container, pinned in
@@ -55,6 +70,28 @@ A breaking change adds `!` after the type (`feat(dotnet)!: rename the skill`)
 or a `BREAKING CHANGE:` footer: a minor version while the plugin is 0.x, a
 major one afterwards. CI checks every pull request title. Never edit a
 `version` by hand: release-please owns it ([docs/releasing.md](docs/releasing.md)).
+
+## Sign off your commits (DCO)
+
+Every commit must certify the [Developer Certificate of Origin](https://developercertificate.org):
+that you wrote it, or otherwise have the right to submit it under the
+project's license. Sign off with `-s`, which adds a `Signed-off-by` line with
+your name and email:
+
+```bash
+git commit -s -m "fix(dotnet): handle an empty solution"
+```
+
+The `DCO` check fails a pull request with an unsigned commit. To sign off
+the commits of a branch already pushed:
+
+```bash
+git rebase --signoff origin/main
+git push --force-with-lease
+```
+
+Commits made by the project's GitHub Apps (Renovate, release-please) are
+exempt; merges made in GitHub's interface are signed off by GitHub.
 
 ## Pull requests
 

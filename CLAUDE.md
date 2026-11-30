@@ -19,6 +19,9 @@ packaged for claude.ai and the Claude API.
 - **Conventional Commits**, scoped with the plugin name when a change touches one
   plugin: `feat(dotnet): ...`, `fix(dotnet): ...`. PRs are squash-merged, so the
   PR title is the commit.
+- **Sign off every commit** (`git commit -s`, Developer Certificate of
+  Origin): the `DCO` job of `ci.yml` refuses a pull request with an unsigned
+  commit.
 - Add a plugin with `python scripts/new_plugin.py` and a skill with
   `python scripts/new_skill.py`, so registration stays consistent.
 - **Merging a release PR publishes nothing on its own**: the `publish` job of

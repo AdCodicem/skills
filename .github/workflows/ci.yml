@@ -115,10 +115,46 @@ jobs:
           path: dist/
           retention-days: 7
 
+  dco:
+    name: DCO
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Every commit of a pull request carries a Signed-off-by line matching its
+      # author (Developer Certificate of Origin, https://developercertificate.org).
+      # Commits authored by a GitHub App (Renovate, release-please) are exempt;
+      # merge commits too. On pushes there is nothing to check.
+      - name: Check Signed-off-by on every commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            email="$(git log -1 --format=%ae "$sha")"
+            case "$email" in *"[bot]@users.noreply.github.com") continue ;; esac
+            if ! git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$sha" | grep -qF "<$email>"; then
+              echo "::error::$(git log -1 --format='%h %s' "$sha"): no Signed-off-by for <$email>"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Sign off with 'git commit -s'; fix a branch with 'git rebase --signoff origin/main' then push --force-with-lease."
+            exit 1
+          fi
+
   gate:
     name: gate
     if: always()
-    needs: [validate, lint, test, package]
+    needs: [validate, lint, test, package, dco]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
