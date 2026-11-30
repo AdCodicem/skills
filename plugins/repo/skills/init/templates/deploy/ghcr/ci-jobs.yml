@@ -1,0 +1,78 @@
+# Fragment for a repository that builds a container image
+# (references/deploy/ghcr.md): paste these jobs under `jobs:` of ci.yml, above
+# `gate`, and add `container-build` and `container-scan` to `gate.needs`.
+# Every pull request builds the image without pushing it, and Grype scans it,
+# so a vulnerable base image or package is caught before the merge;
+# container.yml scans again the image it pushes.
+jobs:
+  # The Dockerfile is third-party code in practice: it runs with a read-only
+  # token, and the scan reads the archive it wrote.
+  container-build:
+    name: container build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          outputs: type=oci,dest=image.tar
+
+      # Named apart from container.yml's `image`: release.yml runs both
+      # workflows in one run, where artifact names must be unique.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: container-image
+          path: image.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  container-scan:
+    name: container scan
+    needs: container-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write # SARIF upload to code scanning
+      actions: read # SARIF upload on a private repository
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: container-image
+
+      # Fails on critical and high vulnerabilities (standard and complete
+      # tiers; `fail-build: false` at the minimal tier). A vulnerability that
+      # does not apply is ignored in .grype.yaml, with its reason. Private
+      # repository without Code Security: output-format table, and the upload
+      # step is skipped.
+      - id: scan
+        uses: anchore/scan-action@v7
+        with:
+          image: oci-archive:image.tar
+          severity-cutoff: high
+          fail-build: true
+          output-format: sarif
+
+      # A pull request from a fork gets a read-only token: it cannot upload,
+      # and the scan result still decides the job.
+      - if: >-
+          ${{ !cancelled() && steps.scan.outputs.sarif != ''
+          && (github.event_name != 'pull_request'
+          || github.event.pull_request.head.repo.full_name == github.repository) }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ steps.scan.outputs.sarif }}
+          category: container-image

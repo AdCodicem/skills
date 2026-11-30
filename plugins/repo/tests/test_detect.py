@@ -6,6 +6,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "init" / "scripts" / "detect.py"
@@ -133,6 +134,59 @@ def test_registry_logins_and_trusted_publishing(tmp_path):
     release = workflows[".github/workflows/release.yml"]
     assert release["registry_logins"] == []
     assert release["trusted_publishing"] == ["nuget", "pypi"]
+    assert publish["image_scan"] == release["image_scan"] == []
+
+
+def test_image_scanners(tmp_path):
+    write(
+        tmp_path / ".github/workflows/container.yml",
+        "on: workflow_call\njobs:\n  scan:\n    steps:\n"
+        "      - uses: anchore/scan-action@0123456789abcdef0123456789abcdef01234567 # v7.4.3\n",
+    )
+    write(
+        tmp_path / ".github/workflows/ci.yml",
+        "on: pull_request\njobs:\n  scan:\n    steps:\n"
+        "      - uses: aquasecurity/trivy-action@v0.36.0\n"
+        "      - run: grype oci-archive:image.tar --fail-on high\n",
+    )
+    write(
+        tmp_path / ".github/workflows/cli.yml",
+        "on: push\njobs:\n  scan:\n    steps:\n"
+        "      - run: |\n          trivy image --exit-code 1 app:dev\n"
+        "      - run: echo grype is mentioned, not run; trivy config .\n",
+    )
+
+    workflows = {
+        w["file"]: w
+        for w in detect.detect(tmp_path, use_github=False, runner=no_commands)["workflows"]
+    }
+
+    assert workflows[".github/workflows/container.yml"]["image_scan"] == ["grype"]
+    assert workflows[".github/workflows/ci.yml"]["image_scan"] == ["grype", "trivy"]
+    assert workflows[".github/workflows/ci.yml"]["unpinned_actions"] == 1
+    assert workflows[".github/workflows/cli.yml"]["image_scan"] == ["trivy"]
+
+
+def test_image_scanner_variants():
+    found = {
+        name: detect.image_scanners(text)
+        for name, text in {
+            "download-grype": "      - uses: anchore/scan-action/download-grype@v7\n",
+            "trivy-i": "      - run: trivy i app:dev\n",
+            "trivy-flags": "      - run: trivy --quiet --cache-dir /tmp/trivy image app:dev\n",
+            "trivy-flag-equals": "        trivy --debug --timeout=10m i app:dev\n",
+            "trivy-fs": "      - run: trivy fs .\n",
+            "trivy-config-flag": "      - run: trivy --config trivy.yaml config .\n",
+        }.items()
+    }
+    assert found == {
+        "download-grype": ["grype"],
+        "trivy-i": ["trivy"],
+        "trivy-flags": ["trivy"],
+        "trivy-flag-equals": ["trivy"],
+        "trivy-fs": [],
+        "trivy-config-flag": [],
+    }
 
 
 def test_github_context_and_profile_suggestion():
@@ -186,3 +240,12 @@ def test_cli_on_an_empty_folder(tmp_path):
         timeout=60,
     )
     assert missing.returncode == 2
+
+
+def test_trivy_detection_does_not_backtrack():
+    """CodeQL py/redos: a regular expression took exponential time on this line."""
+    start = time.perf_counter()
+    assert detect.image_scanners("trivy " + "-- -" * 50_000) == []
+    many_flags = "      - run: trivy " + "--quiet " * 50_000 + "image x\n"
+    assert detect.image_scanners(many_flags) == ["trivy"]
+    assert time.perf_counter() - start < 1

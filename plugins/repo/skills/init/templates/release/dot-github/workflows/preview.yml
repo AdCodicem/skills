@@ -62,7 +62,9 @@ jobs:
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
-      id-token: write
+      id-token: write # tokenless coverage upload, when ci.yml has it
+      security-events: write # container-scan's SARIF upload, when ci.yml has it
+      actions: read # the same upload on a private repository
 
   pack:
     name: pack

@@ -1,9 +1,17 @@
 # .NET module
 
 For repositories with a `*.slnx`, `*.sln` or `*.csproj`, or a request for a
-.NET, C# or NuGet project. Templates: `templates/ecosystems/dotnet/`. For C#
-code and SDK details beyond repository setup, the `dotnet` plugin's skills
-(`csharp`, `tooling`, `migrate`) apply when installed.
+.NET, C# or NuGet project. Templates: `templates/ecosystems/dotnet/`.
+
+This module covers the **repository files** of a .NET project: `global.json`,
+`Directory.Build.props`, `Directory.Packages.props`, `nuget.config`, the
+analyzers and `.editorconfig` rules, the CI jobs, packaging, release and NuGet
+trusted publishing. The **solution** itself (project layout, architecture,
+application code, test projects, Aspire, local Docker and compose files) is
+`/dotnet:solution`'s, from the dotnet plugin: point the user there for any of
+it, and never restate its advice here. For C# code and SDK details, the dotnet
+plugin's other skills (`csharp`, `tooling`, `testing`, `migrate`) apply when
+installed.
 
 ## Versions
 
@@ -24,41 +32,49 @@ Resolved by `scripts/latest_versions.py`, never from memory:
 - Package versions in `Directory.Packages.props` are the latest stable at setup
   time; Renovate keeps them current.
 
-## Project layout
+## Solution and projects
 
-Create projects with the SDK's templates, then move their package versions to
-`Directory.Packages.props` (central package management refuses versions in
-project files, NU1008):
+The solution, its projects and their layout come from `/dotnet:solution`
+(architecture, `src/` and `tests/` structure, test projects, samples). This
+module only needs what the repository files and CI rely on:
+
+- **One solution, `.slnx`**, at the root, which `dotnet build` and `dotnet
+  test` find on their own. An existing `.sln` migrates with `dotnet sln
+  migrate`, and the old file is deleted
+  ([.slnx default](https://learn.microsoft.com/dotnet/core/compatibility/sdk/10.0/dotnet-new-sln-slnx-default)).
+- No version in a project file: central package management refuses them
+  (NU1008), so every package version moves to `Directory.Packages.props`.
+- A packable project sets `<IsPackable>true</IsPackable>`; nothing else ships
+  (the shared default is false). A **CLI tool** sets `<PackAsTool>true</PackAsTool>`
+  and `<ToolCommandName>`, with no custom `.nuspec` (NETSDK1235 since SDK 11).
+
+When the dotnet plugin is not installed, say so, and create only what CI needs
+to build and test, then leave the architecture to the user or to
+`/dotnet:solution` later:
 
 ```bash
 dotnet new sln --name {{project}}                 # .slnx, the default since SDK 10
-dotnet new classlib --output src/{{project}}
+dotnet new classlib --output src/{{project}}      # or webapi, worker, console: the kind the user named
 dotnet new xunit --xunit-version v3 --output tests/{{project}}.Tests
 dotnet sln add src/{{project}} tests/{{project}}.Tests
 ```
 
-- `src/` for what ships, `tests/` for test projects (`<Name>.Tests`, one per
-  source project, plus `<Name>.IntegrationTests` when there are any),
-  `samples/` and `benchmarks/` at the complete tier.
-- **One solution, `.slnx`**, at the root. An existing `.sln` migrates with
-  `dotnet sln migrate`, and the old file is deleted
-  ([.slnx default](https://learn.microsoft.com/dotnet/core/compatibility/sdk/10.0/dotnet-new-sln-slnx-default)).
-- A packable project sets `<IsPackable>true</IsPackable>`; nothing else ships
-  (the shared default is false).
-- A **CLI tool** sets `<PackAsTool>true</PackAsTool>` and `<ToolCommandName>`,
-  with no custom `.nuspec` (NETSDK1235 since SDK 11).
+`--xunit-version v3` is required: the template's default is still xUnit v2 on
+VSTest, which does not run under the Microsoft.Testing.Platform runner that
+`global.json` selects.
 
 ## Files
 
 | File | Content |
 | --- | --- |
 | `global.json` | SDK pin, `rollForward: latestFeature`, MTP test runner |
-| `Directory.Build.props` | Target, nullable, warnings as errors, `AnalysisLevel` `latest-recommended`, `EnforceCodeStyleInBuild`, XML docs, determinism, NuGet audit, version `0.0.0-dev` locally, package metadata, Source Link, symbols, package validation |
+| `Directory.Build.props` | Target, nullable, warnings as errors, `AnalysisLevel` `latest-recommended`, `EnforceCodeStyleInBuild`, XML docs, determinism, NuGet audit, version `0.0.0-dev` locally, package metadata, Source Link, symbols, package validation, public API analyzers for packable projects |
 | `Directory.Packages.props` | Central package management with transitive pinning; test and benchmark packages |
 | `nuget.config` | nuget.org only, over HTTPS (`<clear />` first) |
 | `dot-config/dotnet-tools.json` | DocFX as a local tool, `rollForward: false` (complete tier) |
 | `editorconfig`, `gitignore`, `gitattributes` | Fragments appended to the core files |
 | `ci-jobs.yml`, `release-pack.yml`, `release-publish.yml`, `preview-inputs`, `renovate-rules.json`, `docs-api.yml` | Fragments merged into the core workflows and configuration |
+| `ef-migrations-check.yml`, `ef-migrations-bundle.yml` | EF Core steps for `dotnet-build` and `pack`, when the solution has migrations |
 | `docs/docfx/docfx.json`, `dot-github/scripts/docfx-postprocess.py` | API reference as Markdown for Docusaurus (complete tier) |
 | `dot-github/workflows/benchmarks.yml`, `benchmarks/README.md`, `samples/README.md` | Complete tier |
 
@@ -82,24 +98,58 @@ dotnet sln add src/{{project}} tests/{{project}}.Tests
   ([Source Link in the SDK](https://learn.microsoft.com/dotnet/core/compatibility/sdk/8.0/source-link)).
 - Symbols ship as `.snupkg` to nuget.org's symbol server.
 
-## Tests
+## Public API and database migrations
 
-- **xUnit v3 on Microsoft.Testing.Platform** (MTP): `global.json` selects the
-  MTP mode of `dotnet test`, and xUnit v3 runs on it natively, without
-  `Microsoft.NET.Test.Sdk` ([dotnet test with MTP](https://learn.microsoft.com/dotnet/core/tools/dotnet-test-mtp),
-  [xUnit v3 and MTP](https://xunit.net/docs/getting-started/v3/microsoft-testing-platform)).
-  An existing repository on another framework keeps it, reported as **ok**;
-  MSTest (`MSTest.Sdk`) and TUnit run on MTP too.
-- Assertions with AwesomeAssertions (the open-source continuation of
-  FluentAssertions), when the repository has no assertion library yet.
-- **Coverage** with `Microsoft.Testing.Extensions.CodeCoverage`, in Cobertura
-  (`dotnet test --coverage --coverage-output-format cobertura`); Coverlet's
+What `/dotnet:solution` hands to this module, because it lives in repository
+files and CI:
+
+- **Public API tracking** for packable projects (NuGet libraries and tools):
+  `Directory.Build.props` references `Microsoft.CodeAnalysis.PublicApiAnalyzers`
+  for every project with `IsPackable` true, and `Directory.Packages.props`
+  holds its version. Each packable project keeps a `PublicAPI.Shipped.txt` and
+  a `PublicAPI.Unshipped.txt` next to its project file, both starting with
+  `#nullable enable`; the analyzer reads them on its own. A new public symbol
+  is declared in `Unshipped` (RS0016 otherwise, an error with warnings as
+  errors), and a release moves the `Unshipped` lines to `Shipped`. It catches
+  API changes at build time; package validation catches them again at pack
+  time ([public API analyzers](https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/PublicApiAnalyzers/PublicApiAnalyzers.Help.md)).
+- **EF Core migrations**, when the solution has them: `dotnet-ef` as a local
+  tool (`dotnet new tool-manifest` if there is none, then `dotnet tool install
+  dotnet-ef`, which takes the latest release; keep it on the EF Core packages'
+  major), and the `ef-migrations-check.yml` step in `dotnet-build`, after the
+  build: `dotnet ef migrations has-pending-model-changes` fails when the model
+  changed without a migration
+  ([has-pending-model-changes](https://learn.microsoft.com/ef/core/managing-schemas/migrations/managing#checking-for-pending-model-changes)).
+- **Migrations bundle**, optional, for an application that applies migrations
+  as a deployment step rather than at startup: the `ef-migrations-bundle.yml`
+  steps in `pack` build a self-contained `efbundle` once per release, and the
+  target's deploy job runs it against the environment's database before the
+  new version starts
+  ([migration bundles](https://learn.microsoft.com/ef/core/managing-schemas/migrations/applying#bundles)).
+  How the database is reached at runtime is `/security:harden`'s and
+  `/dotnet:solution`'s concern; the workflow passes the connection from the
+  environment, never a repository secret.
+
+## Tests in CI
+
+Test projects, their frameworks and what they test belong to `/dotnet:solution`
+(and the dotnet plugin's `testing` skill). The repository side:
+
+- `global.json` selects the **Microsoft.Testing.Platform** (MTP) mode of
+  `dotnet test` ([dotnet test with MTP](https://learn.microsoft.com/dotnet/core/tools/dotnet-test-mtp)).
+  xUnit v3, MSTest (`MSTest.Sdk`) and TUnit run on it; an existing repository
+  on another runner keeps it, reported as **ok**.
+- `Directory.Packages.props` holds the central versions of the test packages
+  the solution uses (the template lists the defaults: xUnit v3,
+  AwesomeAssertions, Testcontainers, the coverage extension).
+- **Coverage** in Cobertura (`dotnet test --coverage --coverage-output-format
+  cobertura`), from `Microsoft.Testing.Extensions.CodeCoverage`; Coverlet's
   VSTest collector does not run on MTP
   ([code coverage on MTP](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-code-coverage)).
-  Every test project references the extension.
-- **Integration tests with Testcontainers**: a real database or broker per test
-  run, the same on a laptop and on `ubuntu-latest`, which has Docker. A test
-  class that needs Docker skips when it is absent rather than failing.
+  **Every test project references the extension**: `dotnet-build` passes
+  `--coverage`, which a test project without it rejects.
+- `ubuntu-latest` runners have Docker, so integration tests that start
+  containers run in the same `dotnet-build` job.
 
 ## Dependencies and security
 
@@ -193,7 +243,16 @@ generators, test helpers) in `docfx.json`.
 - `TreatWarningsAsErrors` on, no global `NoWarn` list, NuGet audit not
   weakened.
 - One `.slnx` solution.
-- Tests run on MTP with coverage; integration tests use Testcontainers.
+- CI runs the tests on MTP with Cobertura coverage, and every test project
+  references `Microsoft.Testing.Extensions.CodeCoverage`; xUnit projects are
+  on v3.
+- Packable projects reference `Microsoft.CodeAnalysis.PublicApiAnalyzers`
+  (through `Directory.Build.props`) and keep `PublicAPI.Shipped.txt` and
+  `PublicAPI.Unshipped.txt`.
+- With EF Core migrations: `dotnet-ef` is a local tool, and `dotnet-build`
+  runs `dotnet ef migrations has-pending-model-changes`. The test projects
+  themselves, the solution's layout and its architecture are audited by
+  `/dotnet:solution`, not here.
 - `EnablePackageValidation` on, with the baseline wired to the last release.
 - Packages pushed with trusted publishing, never with a stored API key:
   `detect.py` lists `nuget` in the publishing workflow's `trusted_publishing`

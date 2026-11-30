@@ -3,7 +3,16 @@
 The repository's own security, and what it promises to the people who use
 what it ships. Supply-chain rules for workflows are in [ci](ci.md), for
 releases in [release](release.md), for dependencies in
-[dependencies](dependencies.md).
+[dependencies](dependencies.md), for container images in
+[ghcr](../deploy/ghcr.md).
+
+**Application and runtime hardening is not this skill's**: the code,
+configuration, authentication, secrets the application reads, HTTP headers,
+containers at runtime, deployments, logs and the threat model belong to
+`/security:harden` (security plugin). Point the user there when they ask to
+secure the application itself. `/security:harden` also verifies the items of
+this file (settings, code scanning, image scanning, attestations) and hands
+any gap back here; it never reimplements them.
 
 Baselines this follows: the [OpenSSF Scorecard checks](https://github.com/ossf/scorecard/blob/main/docs/checks.md),
 [OSPS Baseline](https://baseline.openssf.org/) level 1 (the minimum OpenSSF
@@ -53,6 +62,16 @@ Snyk Code (100 tests a month free), GitHub Code Quality (paid on private
 repositories, and its ruleset rule blocks like the code scanning one), Security
 Code Scan (unmaintained since 2022).
 
+## Container images
+
+A repository that builds an image scans it with **Grype** (`anchore/scan-action`)
+twice: on every pull request (`container-build` and `container-scan`, jobs of
+`ci.yml` behind `gate`) and on the image `container.yml` builds before it is
+pushed. Results go to code scanning as SARIF (category `container-image`);
+critical and high vulnerabilities fail the job at the standard and complete
+tiers, and are reported only at the minimal tier. Details and the reasons for
+Grype over Trivy: [ghcr](../deploy/ghcr.md).
+
 ## Dependency review (standard tier and up, public or with Code Security)
 
 `templates/core/ci-jobs-dependency-review.yml`, a `dependency-review` job
@@ -93,3 +112,8 @@ Teams get it from the required approval.
   scanning alerts tab).
 - Scorecard runs and its findings are triaged, not ignored.
 - SECURITY.md's channel works.
+- Where `detect.py` reports a `container` ecosystem, a workflow lists an
+  `image_scan` tool, and the scan job fails on critical and high at the
+  standard and complete tiers ([ghcr](../deploy/ghcr.md)).
+- Application hardening is left to `/security:harden`; its report is the input
+  for any gap it hands back.

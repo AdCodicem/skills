@@ -26,6 +26,7 @@ MODULE_PREFIXES = {
     "iac/bicep": "bicep-",
     "iac/pulumi": "pulumi-",
     "iac/cloudflare": "wrangler-",
+    "deploy/ghcr": "container-",
 }
 
 
@@ -48,7 +49,14 @@ WORKFLOW_FILES = sorted(set(WORKFLOW_FILES))
 STEP_FILES = sorted(
     p
     for p in YAML_FILES
-    if p.name in {"release-pack.yml", "release-publish.yml", "docs-api.yml"}
+    if p.name
+    in {
+        "release-pack.yml",
+        "release-publish.yml",
+        "docs-api.yml",
+        "ef-migrations-check.yml",
+        "ef-migrations-bundle.yml",
+    }
     or "toolchains" in p.parts
 )
 
@@ -147,13 +155,7 @@ def test_module_ci_jobs_are_prefixed(folder, prefix):
 def test_fragments_assemble_into_one_ci_workflow():
     ci = load(TEMPLATES / "core/dot-github/workflows/ci.yml")
     gate = ci["jobs"].pop("gate")
-    fragments = [TEMPLATES / folder / "ci-jobs.yml" for folder in MODULE_PREFIXES]
-    for fragment in [
-        *fragments,
-        TEMPLATES / "core/ci-jobs-semgrep.yml",
-        TEMPLATES / "core/ci-jobs-dco.yml",
-        TEMPLATES / "core/ci-jobs-dependency-review.yml",
-    ]:
+    for fragment in CI_FRAGMENTS:
         folder = rel(fragment)
         jobs = jobs_of(load(fragment))
         assert not set(jobs) & set(ci["jobs"]), f"{folder}: job ids collide"
@@ -165,6 +167,97 @@ def test_fragments_assemble_into_one_ci_workflow():
             assert need in ci["jobs"], f"unknown need {need}"
     assert gate["if"] == "always()"
     assert "success" in gate["steps"][0]["run"]
+
+
+IMAGE_SCANS = {
+    "deploy/ghcr/container.yml": ("build", "scan", "push"),
+    "deploy/ghcr/ci-jobs.yml": ("container-build", "container-scan", None),
+}
+
+
+@pytest.mark.parametrize("name", sorted(IMAGE_SCANS))
+def test_built_images_are_scanned_before_anything_is_pushed(name):
+    build, scan, push = IMAGE_SCANS[name]
+    jobs = jobs_of(load(TEMPLATES / name))
+    assert jobs[build]["permissions"] == {"contents": "read"}, "the build holds no write token"
+    needs = jobs[scan]["needs"]
+    assert build in ([needs] if isinstance(needs, str) else needs)
+    assert set(jobs[scan]["permissions"]) == {"contents", "security-events", "actions"}
+    steps = {s.get("id"): s for s in jobs[scan]["steps"]}
+    scanner = steps["scan"]
+    assert scanner["uses"].startswith("anchore/scan-action@")
+    assert scanner["with"]["severity-cutoff"] == "high"
+    assert scanner["with"]["fail-build"] is True
+    assert scanner["with"]["output-format"] == "sarif"
+    upload = next(s for s in jobs[scan]["steps"] if "upload-sarif" in s.get("uses", ""))
+    assert "!cancelled()" in upload["if"], "findings are uploaded when the scan fails"
+    assert upload["with"]["category"] == "container-image"
+    if push:
+        assert scan in jobs[push]["needs"], "a failed scan stops the push"
+
+
+CI_FRAGMENTS = [
+    *(TEMPLATES / folder / "ci-jobs.yml" for folder in MODULE_PREFIXES),
+    TEMPLATES / "core/ci-jobs-semgrep.yml",
+    TEMPLATES / "core/ci-jobs-dco.yml",
+    TEMPLATES / "core/ci-jobs-dependency-review.yml",
+]
+LEVELS = {"none": 0, "read": 1, "write": 2}
+
+
+def requested(jobs: dict) -> dict[str, str]:
+    """The widest grant of each scope that the jobs of a called workflow declare."""
+    scopes: dict[str, str] = {}
+    for job in jobs.values():
+        for scope, level in (job.get("permissions") or {}).items():
+            if LEVELS[level] > LEVELS[scopes.get(scope, "none")]:
+                scopes[scope] = level
+    return scopes
+
+
+def called_workflows() -> dict[str, list[dict[str, str]]]:
+    """What each reusable workflow can request, once every fragment is applied."""
+    ci = jobs_of(load(TEMPLATES / "core/dot-github/workflows/ci.yml"))
+    for fragment in CI_FRAGMENTS:
+        ci.update(jobs_of(load(fragment)))
+    # GitHub Pages adds `pages: write` to its callers by hand (references/deploy/model.md).
+    targets = [
+        p
+        for p in [*TEMPLATES.glob("deploy/*/deploy.yml"), *TEMPLATES.glob("iac/*/deploy.yml")]
+        if p.parent.name != "pages"
+    ]
+    return {
+        "ci.yml": [requested(ci)],
+        "container.yml": [requested(jobs_of(load(TEMPLATES / "deploy/ghcr/container.yml")))],
+        "deploy.yml": [requested(jobs_of(load(p))) for p in targets],
+    }
+
+
+CALLERS = [
+    TEMPLATES / "deploy/staging.yml",
+    TEMPLATES / "deploy/release-jobs.yml",
+    TEMPLATES / "release/dot-github/workflows/release.yml",
+    TEMPLATES / "release/dot-github/workflows/preview.yml",
+]
+
+
+@pytest.mark.parametrize("path", CALLERS, ids=rel)
+def test_callers_grant_what_the_called_workflows_request(path):
+    """A called job asking for more than its caller grants fails the whole run at startup."""
+    called = called_workflows()
+    calls = 0
+    for name, job in jobs_of(load(path)).items():
+        uses = job.get("uses") or ""
+        if not uses.startswith("./.github/workflows/"):
+            continue
+        calls += 1
+        granted = job.get("permissions") or {}
+        for scopes in called[uses.rpartition("/")[2]]:
+            for scope, level in scopes.items():
+                assert LEVELS[granted.get(scope, "none")] >= LEVELS[level], (
+                    f"{name} calls {uses}: grant {scope}: {level}"
+                )
+    assert calls
 
 
 def test_release_workflows_have_the_fragment_slots_and_isolation():

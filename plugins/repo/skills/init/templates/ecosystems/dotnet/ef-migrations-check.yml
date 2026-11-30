@@ -1,0 +1,13 @@
+# Fragment: a step for the `dotnet-build` job of ci.yml (after Build), when
+# the solution has EF Core migrations. It fails when the model changed and no
+# migration records the change. dotnet-ef is a local tool
+# (.config/dotnet-tools.json, `dotnet tool install dotnet-ef`, on the same
+# major as the EF Core packages). Fill {{migrations-project}} (the project that
+# holds the migrations) and {{startup-project}} (the host that builds the
+# DbContext); a single project can be both.
+steps:
+  - name: Check for pending EF Core model changes
+    run: |
+      dotnet tool restore
+      dotnet ef migrations has-pending-model-changes --no-build --configuration Release \
+        --project {{migrations-project}} --startup-project {{startup-project}}

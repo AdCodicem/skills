@@ -17,6 +17,26 @@ The standard and its sources are in the reference files. Read the file of an
 area before generating or changing the files it covers; never write a version,
 an action reference or a setting from memory.
 
+## Boundary with other skills
+
+This skill owns the **repository**: what wraps the code, not the code.
+
+| Owner | Owns |
+| --- | --- |
+| **This skill** | Repository files and settings: hygiene, governance, rulesets, CI, release, dependency updates, code scanning, infrastructure as code, deployment workflows, image publishing and scanning, trusted publishing. For .NET: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `nuget.config`, analyzers and `.editorconfig` rules, NuGet trusted publishing |
+| `/dotnet:solution` (dotnet plugin) | The .NET solution: project layout, architecture, application code, test projects, Aspire AppHost and ServiceDefaults, local Docker and compose files |
+| `/security:harden` (security plugin) | Application and runtime hardening: code, configuration, authentication, secrets in the application, HTTP headers, containers at runtime, deployments, logs, threat model. It verifies this skill's security items and never reimplements them |
+
+- A request about a .NET solution's architecture, layers, projects, endpoints,
+  test projects or Aspire is not this skill's: point to `/dotnet:solution` and
+  apply only the repository files. When the dotnet plugin is not installed,
+  say so and create only the minimal solution the CI needs
+  ([dotnet](references/ecosystems/dotnet.md)).
+- When `/dotnet:solution` asks for a repository file (a central package
+  version, a CI job), this skill writes it.
+- Application hardening goes to `/security:harden`
+  ([security](references/areas/security.md)).
+
 ## Conventions of this skill
 
 - **Dotfiles are stored with a `dot-` prefix** (`templates/core/dot-github/`
@@ -283,7 +303,7 @@ matrix is in [references/profiles-and-tiers.md](references/profiles-and-tiers.md
 | Bicep | `*.bicep`, or chosen in step 2 | [bicep](references/iac/bicep.md) | `templates/iac/bicep/` |
 | Pulumi | `Pulumi.yaml`, or chosen in step 2 | [pulumi](references/iac/pulumi.md) | `templates/iac/pulumi/` |
 | Cloudflare | `wrangler.toml` or `wrangler.jsonc`, or a Cloudflare target | [cloudflare](references/iac/cloudflare.md) | `templates/iac/cloudflare/` |
-| Deployment | An application with a target | [deploy](references/deploy/model.md) | `templates/deploy/` |
+| Deployment | An application with a target; a container image is built, scanned (Grype) and attested once per commit | [deploy](references/deploy/model.md), [ghcr](references/deploy/ghcr.md) | `templates/deploy/` |
 | Renovate runner | Once per account: the central repository that runs Renovate | [renovate](references/renovate.md) | `templates/renovate/` |
 | Project management | Chosen in step 2 (standard and complete tiers), or `docs/roadmap.md` found | [project-management](references/project-management.md) | `templates/project/` |
 
