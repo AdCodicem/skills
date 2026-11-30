@@ -1,9 +1,17 @@
 # .NET module
 
 For repositories with a `*.slnx`, `*.sln` or `*.csproj`, or a request for a
-.NET, C# or NuGet project. Templates: `templates/ecosystems/dotnet/`. For C#
-code and SDK details beyond repository setup, the `dotnet` plugin's skills
-(`csharp`, `tooling`, `migrate`) apply when installed.
+.NET, C# or NuGet project. Templates: `templates/ecosystems/dotnet/`.
+
+This module covers the **repository files** of a .NET project: `global.json`,
+`Directory.Build.props`, `Directory.Packages.props`, `nuget.config`, the
+analyzers and `.editorconfig` rules, the CI jobs, packaging, release and NuGet
+trusted publishing. The **solution** itself (project layout, architecture,
+application code, test projects, Aspire, local Docker and compose files) is
+`/dotnet:solution`'s, from the dotnet plugin: point the user there for any of
+it, and never restate its advice here. For C# code and SDK details, the dotnet
+plugin's other skills (`csharp`, `tooling`, `testing`, `migrate`) apply when
+installed.
 
 ## Versions
 
@@ -24,29 +32,26 @@ Resolved by `scripts/latest_versions.py`, never from memory:
 - Package versions in `Directory.Packages.props` are the latest stable at setup
   time; Renovate keeps them current.
 
-## Project layout
+## Solution and projects
 
-Create projects with the SDK's templates, then move their package versions to
-`Directory.Packages.props` (central package management refuses versions in
-project files, NU1008):
+The solution, its projects and their layout come from `/dotnet:solution`
+(architecture, `src/` and `tests/` structure, test projects, samples). This
+module only needs what the repository files and CI rely on:
 
-```bash
-dotnet new sln --name {{project}}                 # .slnx, the default since SDK 10
-dotnet new classlib --output src/{{project}}
-dotnet new xunit --xunit-version v3 --output tests/{{project}}.Tests
-dotnet sln add src/{{project}} tests/{{project}}.Tests
-```
-
-- `src/` for what ships, `tests/` for test projects (`<Name>.Tests`, one per
-  source project, plus `<Name>.IntegrationTests` when there are any),
-  `samples/` and `benchmarks/` at the complete tier.
-- **One solution, `.slnx`**, at the root. An existing `.sln` migrates with
-  `dotnet sln migrate`, and the old file is deleted
+- **One solution, `.slnx`**, at the root, which `dotnet build` and `dotnet
+  test` find on their own. An existing `.sln` migrates with `dotnet sln
+  migrate`, and the old file is deleted
   ([.slnx default](https://learn.microsoft.com/dotnet/core/compatibility/sdk/10.0/dotnet-new-sln-slnx-default)).
+- No version in a project file: central package management refuses them
+  (NU1008), so every package version moves to `Directory.Packages.props`.
 - A packable project sets `<IsPackable>true</IsPackable>`; nothing else ships
-  (the shared default is false).
-- A **CLI tool** sets `<PackAsTool>true</PackAsTool>` and `<ToolCommandName>`,
-  with no custom `.nuspec` (NETSDK1235 since SDK 11).
+  (the shared default is false). A **CLI tool** sets `<PackAsTool>true</PackAsTool>`
+  and `<ToolCommandName>`, with no custom `.nuspec` (NETSDK1235 since SDK 11).
+
+When the dotnet plugin is not installed, say so, and create only what CI needs
+to build: `dotnet new sln --name {{project}}`, then one project per kind the
+user named, with the SDK's templates at their defaults, added to the solution.
+Leave the architecture to the user or to `/dotnet:solution` later.
 
 ## Files
 
@@ -82,24 +87,24 @@ dotnet sln add src/{{project}} tests/{{project}}.Tests
   ([Source Link in the SDK](https://learn.microsoft.com/dotnet/core/compatibility/sdk/8.0/source-link)).
 - Symbols ship as `.snupkg` to nuget.org's symbol server.
 
-## Tests
+## Tests in CI
 
-- **xUnit v3 on Microsoft.Testing.Platform** (MTP): `global.json` selects the
-  MTP mode of `dotnet test`, and xUnit v3 runs on it natively, without
-  `Microsoft.NET.Test.Sdk` ([dotnet test with MTP](https://learn.microsoft.com/dotnet/core/tools/dotnet-test-mtp),
-  [xUnit v3 and MTP](https://xunit.net/docs/getting-started/v3/microsoft-testing-platform)).
-  An existing repository on another framework keeps it, reported as **ok**;
-  MSTest (`MSTest.Sdk`) and TUnit run on MTP too.
-- Assertions with AwesomeAssertions (the open-source continuation of
-  FluentAssertions), when the repository has no assertion library yet.
-- **Coverage** with `Microsoft.Testing.Extensions.CodeCoverage`, in Cobertura
-  (`dotnet test --coverage --coverage-output-format cobertura`); Coverlet's
+Test projects, their frameworks and what they test belong to `/dotnet:solution`
+(and the dotnet plugin's `testing` skill). The repository side:
+
+- `global.json` selects the **Microsoft.Testing.Platform** (MTP) mode of
+  `dotnet test` ([dotnet test with MTP](https://learn.microsoft.com/dotnet/core/tools/dotnet-test-mtp)).
+  xUnit v3, MSTest (`MSTest.Sdk`) and TUnit run on it; an existing repository
+  on another runner keeps it, reported as **ok**.
+- `Directory.Packages.props` holds the central versions of the test packages
+  the solution uses (the template lists the defaults: xUnit v3,
+  AwesomeAssertions, Testcontainers, the coverage extension).
+- **Coverage** in Cobertura (`dotnet test --coverage --coverage-output-format
+  cobertura`), from `Microsoft.Testing.Extensions.CodeCoverage`; Coverlet's
   VSTest collector does not run on MTP
   ([code coverage on MTP](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-code-coverage)).
-  Every test project references the extension.
-- **Integration tests with Testcontainers**: a real database or broker per test
-  run, the same on a laptop and on `ubuntu-latest`, which has Docker. A test
-  class that needs Docker skips when it is absent rather than failing.
+- `ubuntu-latest` runners have Docker, so integration tests that start
+  containers run in the same `dotnet-build` job.
 
 ## Dependencies and security
 
@@ -193,7 +198,9 @@ generators, test helpers) in `docfx.json`.
 - `TreatWarningsAsErrors` on, no global `NoWarn` list, NuGet audit not
   weakened.
 - One `.slnx` solution.
-- Tests run on MTP with coverage; integration tests use Testcontainers.
+- CI runs the tests on MTP with Cobertura coverage. The test projects
+  themselves, the solution's layout and its architecture are audited by
+  `/dotnet:solution`, not here.
 - `EnablePackageValidation` on, with the baseline wired to the last release.
 - Packages pushed with trusted publishing, never with a stored API key:
   `detect.py` lists `nuget` in the publishing workflow's `trusted_publishing`

@@ -9,8 +9,9 @@ Prints JSON with:
 - `files`: every standard file of the fixed core, present or missing;
 - `workflows`: the workflow files and what they trigger on, with the risky
   triggers flagged (`pull_request_target`), the long-lived registry logins
-  they read (`NUGET_API_KEY`, `NPM_TOKEN`, `PYPI_API_TOKEN`...) and the
-  registries they already reach through trusted publishing (OIDC);
+  they read (`NUGET_API_KEY`, `NPM_TOKEN`, `PYPI_API_TOKEN`...), the
+  registries they already reach through trusted publishing (OIDC) and the
+  container image scanners they run (`image_scan`: grype, trivy);
 - `release` and `dependencies`: the release tool and the dependency bots in place;
 - `git`: the default branch, the GitHub remote, whether the history is empty;
 - `github`: visibility, owner type, plan, merge settings, when `gh` is
@@ -279,6 +280,16 @@ OIDC_ACTIONS = (
     re.compile(r"uses:\s*['\"]?NuGet/login@", re.IGNORECASE),
     re.compile(r"uses:\s*['\"]?pypa/gh-action-pypi-publish@", re.IGNORECASE),
 )
+# Container image scanners, recognized by their action or their command line.
+IMAGE_SCANNERS = {
+    "grype": re.compile(
+        r"uses:\s*['\"]?anchore/scan-action@|^[\s-]*(?:run:\s*)?grype\s", re.IGNORECASE | re.M
+    ),
+    "trivy": re.compile(
+        r"uses:\s*['\"]?aquasecurity/trivy-action@|^[\s-]*(?:run:\s*)?trivy\s+image\s",
+        re.IGNORECASE | re.M,
+    ),
+}
 
 
 def detect_workflows(root: Path) -> list[dict]:
@@ -300,6 +311,9 @@ def detect_workflows(root: Path) -> list[dict]:
                     OIDC_REGISTRIES[index]
                     for index, action in enumerate(OIDC_ACTIONS)
                     if action.search(text)
+                ],
+                "image_scan": [
+                    name for name, scanner in IMAGE_SCANNERS.items() if scanner.search(text)
                 ],
             }
         )

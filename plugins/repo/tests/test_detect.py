@@ -133,6 +133,37 @@ def test_registry_logins_and_trusted_publishing(tmp_path):
     release = workflows[".github/workflows/release.yml"]
     assert release["registry_logins"] == []
     assert release["trusted_publishing"] == ["nuget", "pypi"]
+    assert publish["image_scan"] == release["image_scan"] == []
+
+
+def test_image_scanners(tmp_path):
+    write(
+        tmp_path / ".github/workflows/container.yml",
+        "on: workflow_call\njobs:\n  scan:\n    steps:\n"
+        "      - uses: anchore/scan-action@0123456789abcdef0123456789abcdef01234567 # v7.4.3\n",
+    )
+    write(
+        tmp_path / ".github/workflows/ci.yml",
+        "on: pull_request\njobs:\n  scan:\n    steps:\n"
+        "      - uses: aquasecurity/trivy-action@v0.36.0\n"
+        "      - run: grype oci-archive:image.tar --fail-on high\n",
+    )
+    write(
+        tmp_path / ".github/workflows/cli.yml",
+        "on: push\njobs:\n  scan:\n    steps:\n"
+        "      - run: |\n          trivy image --exit-code 1 app:dev\n"
+        "      - run: echo grype is mentioned, not run; trivy config .\n",
+    )
+
+    workflows = {
+        w["file"]: w
+        for w in detect.detect(tmp_path, use_github=False, runner=no_commands)["workflows"]
+    }
+
+    assert workflows[".github/workflows/container.yml"]["image_scan"] == ["grype"]
+    assert workflows[".github/workflows/ci.yml"]["image_scan"] == ["grype", "trivy"]
+    assert workflows[".github/workflows/ci.yml"]["unpinned_actions"] == 1
+    assert workflows[".github/workflows/cli.yml"]["image_scan"] == ["trivy"]
 
 
 def test_github_context_and_profile_suggestion():

@@ -26,6 +26,7 @@ MODULE_PREFIXES = {
     "iac/bicep": "bicep-",
     "iac/pulumi": "pulumi-",
     "iac/cloudflare": "wrangler-",
+    "deploy/ghcr": "container-",
 }
 
 
@@ -165,6 +166,33 @@ def test_fragments_assemble_into_one_ci_workflow():
             assert need in ci["jobs"], f"unknown need {need}"
     assert gate["if"] == "always()"
     assert "success" in gate["steps"][0]["run"]
+
+
+IMAGE_SCANS = {
+    "deploy/ghcr/container.yml": ("build", "scan", "push"),
+    "deploy/ghcr/ci-jobs.yml": ("container-build", "container-scan", None),
+}
+
+
+@pytest.mark.parametrize("name", sorted(IMAGE_SCANS))
+def test_built_images_are_scanned_before_anything_is_pushed(name):
+    build, scan, push = IMAGE_SCANS[name]
+    jobs = jobs_of(load(TEMPLATES / name))
+    assert jobs[build]["permissions"] == {"contents": "read"}, "the build holds no write token"
+    needs = jobs[scan]["needs"]
+    assert build in ([needs] if isinstance(needs, str) else needs)
+    assert set(jobs[scan]["permissions"]) == {"contents", "security-events", "actions"}
+    steps = {s.get("id"): s for s in jobs[scan]["steps"]}
+    scanner = steps["scan"]
+    assert scanner["uses"].startswith("anchore/scan-action@")
+    assert scanner["with"]["severity-cutoff"] == "high"
+    assert scanner["with"]["fail-build"] is True
+    assert scanner["with"]["output-format"] == "sarif"
+    upload = next(s for s in jobs[scan]["steps"] if "upload-sarif" in s.get("uses", ""))
+    assert "!cancelled()" in upload["if"], "findings are uploaded when the scan fails"
+    assert upload["with"]["category"] == "container-image"
+    if push:
+        assert scan in jobs[push]["needs"], "a failed scan stops the push"
 
 
 def test_release_workflows_have_the_fragment_slots_and_isolation():
