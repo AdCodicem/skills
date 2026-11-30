@@ -1,0 +1,38 @@
+# Developer Certificate of Origin (references/areas/branching-and-commits.md):
+# every commit of a pull request carries a Signed-off-by trailer matching its
+# author. Paste the job under `jobs:` in ci.yml and add `dco` to `gate.needs`.
+# Commits authored by GitHub Apps (Renovate, the release App) are exempt, and
+# so are merge commits; on pushes there is nothing to check, and the job
+# succeeds so the gate passes.
+jobs:
+  dco:
+    name: DCO
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check Signed-off-by on every commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            email="$(git log -1 --format=%ae "$sha")"
+            case "$email" in *"[bot]@users.noreply.github.com") continue ;; esac
+            if ! git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$sha" | grep -qF "<$email>"; then
+              echo "::error::$(git log -1 --format='%h %s' "$sha"): no Signed-off-by for <$email>"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Sign off with 'git commit -s'; fix a branch with 'git rebase --signoff origin/main' then push --force-with-lease."
+            exit 1
+          fi

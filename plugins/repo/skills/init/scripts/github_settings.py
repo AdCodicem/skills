@@ -33,7 +33,8 @@ Usage:
         [--tier minimal|standard|complete] [--environment NAME ...]
         [--reviewer LOGIN] [--release-app-id ID] [--bots-app-id ID]
         [--check NAME ...] [--code-security] [--admin-bypass pull-request|none]
-        [--description TEXT] [--homepage URL] [--topic NAME ...] [--apply] [--json]
+        [--description TEXT] [--homepage URL] [--topic NAME ...] [--signoff]
+        [--apply] [--json]
 
 Exit codes: 0 nothing to change or everything applied, 1 changes pending (plan
 only) or some changes failed, 2 the repository cannot be read.
@@ -388,6 +389,7 @@ def plan(
     description: str | None = None,
     homepage: str | None = None,
     topics: list[str] | None = None,
+    signoff: bool = False,
 ) -> tuple[dict, list[Change]]:
     response = gh.get(f"repos/{repo}")
     if response.status != 200 or not isinstance(response.data, dict):
@@ -427,6 +429,9 @@ def plan(
         "delete_branch_on_merge": True,
         "allow_update_branch": True,
     }
+    if signoff:
+        # The DCO module: web merges and edits carry the author's sign-off.
+        merge["web_commit_signoff_required"] = True
     # GitHub validates the squash title and message as a pair (PR_TITLE goes with
     # PR_BODY, BLANK or COMMIT_MESSAGES): a request carrying only one of them is
     # refused with HTTP 422 when it no longer matches the other's current value.
@@ -822,6 +827,11 @@ def main(argv: list[str] | None = None, gh: GitHub | None = None) -> int:
     parser.add_argument(
         "--topic", action="append", type=_topic, help="an About topic to add (repeat)"
     )
+    parser.add_argument(
+        "--signoff",
+        action="store_true",
+        help="require sign-off on web-based commits (the DCO module)",
+    )
     parser.add_argument("--apply", action="store_true", help="make the changes")
     parser.add_argument("--json", action="store_true", help="print JSON")
     args = parser.parse_args(argv)
@@ -843,6 +853,7 @@ def main(argv: list[str] | None = None, gh: GitHub | None = None) -> int:
             args.description,
             args.homepage,
             args.topic,
+            args.signoff,
         )
     except RuntimeError as exc:
         print(f"error: {exc}", file=sys.stderr)

@@ -25,6 +25,21 @@ Templates: `templates/core/` (`LICENSE`, `README.md`, `CONTRIBUTING.md`,
   `main-human-gates` ruleset, which Renovate's App is exempt from
   ([branching-and-commits](branching-and-commits.md)).
 
+## OSPS Baseline level 2 (when the badge aims at it)
+
+- **GOVERNANCE.md** (`templates/core/GOVERNANCE.md`): members, roles and who
+  has access to each sensitive resource (admin, environments, GitHub Apps,
+  vulnerability reports).
+- **docs/security-assessment.md** (`templates/core/docs/security-assessment.md`):
+  the threats specific to the software, on top of the template's repository
+  threats, and their controls.
+- **ARCHITECTURE.md**, whatever the tier ([docs](docs.md)), with the actors
+  and actions, the external interfaces, the related repositories and the
+  dependency policy.
+- The DCO module ([branching-and-commits](branching-and-commits.md)).
+
+See [bestpractices.md](../bestpractices.md) for the questionnaire.
+
 ## Standard tier and up
 
 - **Issue forms** (YAML, not Markdown templates: required fields, dropdowns),
