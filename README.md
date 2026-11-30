@@ -1,6 +1,7 @@
 # AdCodicem skills
 
 [![CI](https://github.com/AdCodicem/skills/actions/workflows/ci.yml/badge.svg)](https://github.com/AdCodicem/skills/actions/workflows/ci.yml)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17320/badge)](https://www.bestpractices.dev/projects/17320)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AdCodicem/skills/badge)](https://scorecard.dev/viewer/?uri=github.com/AdCodicem/skills)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
