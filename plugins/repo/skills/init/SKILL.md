@@ -25,7 +25,8 @@ an action reference or a setting from memory.
   when copying, and never create a `dot-*` file in the target repository.
 - **Placeholders** are written `{{name}}`, lowercase with hyphens: the core
   uses `{{owner}}`, `{{repo}}`, `{{project}}`, `{{package}}`, `{{year}}`,
-  `{{copyright-holder}}`, `{{codeowner}}`, `{{renovate-bot}}` and `{{renovate-groups}}`; each module
+  `{{copyright-holder}}`, `{{codeowner}}`, `{{renovate-bot}}`, `{{renovate-groups}}`,
+  `{{release-app-id}}` and `{{renovate-app-id}}`; each module
   lists its own (`{{nuget-user}}`, `{{python-min}}`, `{{node-oldest-lts}}`,
   `{{infra-dir}}`, `{{domain}}`, ...). Fill every one: a placeholder left in a
   generated file is a bug. A placeholder in prose (`{{One sentence: what this

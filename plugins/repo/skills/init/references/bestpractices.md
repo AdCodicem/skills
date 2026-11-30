@@ -89,11 +89,37 @@ and up, and fills the answers for the maintainer to review.
 | `osps_sa_01_01`, `osps_sa_02_01` | ARCHITECTURE.md (actors and actions, external interfaces) |
 | `osps_sa_03_01` | `docs/security-assessment.md` (threats and controls) |
 
+### OSPS Baseline level 3
+
+| Criteria | Evidence |
+| --- | --- |
+| `osps_ac_04_02` | Per-job `permissions`, no more than each job uses |
+| `osps_br_01_04` | `workflow_dispatch` inputs are typed (`choice`, `boolean`) and reach `run:` through `env:` |
+| `osps_br_02_02` | Release assets attached to the tagged release, named after it or covered by its attestation bundle |
+| `osps_br_07_02` | `GOVERNANCE.md`, secrets and credentials (storage, access, rotation) |
+| `osps_do_03_01`, `osps_do_03_02` | `SECURITY.md`, verifying a release (`gh attestation verify --signer-workflow ... --source-ref refs/heads/main`) |
+| `osps_do_04_01`, `osps_do_05_01` | `SECURITY.md`, supported versions (scope, end of security updates) |
+| `osps_gv_04_01` | `GOVERNANCE.md`, granting access |
+| `osps_qa_02_02` | An SBOM with each compiled release asset (`actions/attest` with `sbom-path`, or the registry's own), or `N/A` when nothing compiled ships |
+| `osps_qa_04_02` | `N/A` for a single repository; otherwise the same standard on every subproject |
+| `osps_qa_06_02`, `osps_qa_06_03` | CONTRIBUTING (when and how tests run, tests for every behavior change) |
+| `osps_qa_07_01` | A non-author approval on every merge: the `main-human-gates` approval for team profiles. A solo maintainer cannot meet it: answer `Unmet`, and Baseline level 3 stays out of reach until a second maintainer reviews |
+| `osps_sa_03_02` | `docs/security-assessment.md`, attack surface and critical paths |
+| `osps_vm_04_02`, `osps_vm_05_01`, `osps_vm_05_02` | `SECURITY.md`, vulnerability management policy (thresholds, no release with open critical or high alerts, VEX) |
+| `osps_vm_05_03` | The `dependency-review` job (`templates/core/ci-jobs-dependency-review.yml`) behind `gate` |
+| `osps_vm_06_01`, `osps_vm_06_02` | `SECURITY.md`, code; the `CodeQL` check required by the `main` ruleset (or Semgrep in `gate`) |
+
 OSPS Baseline level 2 therefore needs, beyond the fixed core: the DCO module,
 `GOVERNANCE.md` (`templates/core/GOVERNANCE.md`), `ARCHITECTURE.md`
 (`templates/core/ARCHITECTURE.md`, whatever the tier) with the actors,
 external interfaces, related repositories and dependency policy, and
 `docs/security-assessment.md` (`templates/core/docs/security-assessment.md`).
+Level 3 adds the `dependency-review` job and the policies of the SECURITY and
+GOVERNANCE templates; it needs a second maintainer for `osps_qa_07_01`.
+
+Once a level is claimed, the `CLAUDE.md` template's "OpenSSF claims" section
+says which evidence each kind of change must update, and the `repo:compliance`
+skill audits the repository against its claims and fixes the drift.
 
 ## Manual steps
 

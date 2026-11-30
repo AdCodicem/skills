@@ -152,6 +152,7 @@ def test_fragments_assemble_into_one_ci_workflow():
         *fragments,
         TEMPLATES / "core/ci-jobs-semgrep.yml",
         TEMPLATES / "core/ci-jobs-dco.yml",
+        TEMPLATES / "core/ci-jobs-dependency-review.yml",
     ]:
         folder = rel(fragment)
         jobs = jobs_of(load(fragment))

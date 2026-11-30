@@ -37,7 +37,7 @@ applied, 1 changes pending or some failed, 2 the repository cannot be read.
 | Area | Setting | Value |
 | --- | --- | --- |
 | Merge | squash only; title and body from the pull request; auto-merge; delete branches after merge; update branch | on |
-| Ruleset `main` | deletion, force push, linear history, pull request (squash only, threads resolved, no approval), required checks not strict; the release App may bypass; admins may bypass through a pull request on personal profiles | active on the default branch, for everyone |
+| Ruleset `main` | deletion, force push, linear history, pull request (squash only, threads resolved, no approval), required checks not strict (`CodeQL` included where CodeQL runs); the release App may bypass; admins may bypass through a pull request on personal profiles | active on the default branch, for everyone |
 | Ruleset `main-human-gates` | required checks strict (branch up to date), the `CodeQL` check where CodeQL runs, a code owner's approval for team profiles; the Renovate and release Apps exempt | active on the default branch, for people |
 | Actions | default workflow token | read-only; never allowed to approve pull requests |
 | Actions | actions pinned to a full SHA | required |

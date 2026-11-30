@@ -2,8 +2,12 @@
 
 ## Supported versions
 
-Only the latest release receives security fixes. Previews receive none of
-their own: the fix ships in the next release and the previews that follow it.
+The latest release is supported, for bug and security fixes alike, until the
+next release; from that moment the earlier release receives no security
+update, and fixes are not backported. Previews receive none of their own: the
+fix ships in the next release and the previews that follow it.
+{{When an older major line keeps receiving security fixes, say which and until
+when.}}
 
 ## Reporting a vulnerability
 
@@ -34,8 +38,40 @@ Published advisories are listed under the repository's
 ## Verifying a release
 
 Every release is built by GitHub Actions and its packages carry a signed build
-provenance attestation. To check a downloaded file:
+provenance attestation (Sigstore). To check that a downloaded file is intact
+and was built by this repository's release workflow from `main`, and not by a
+person or another workflow:
 
 ```bash
-gh attestation verify <file> --repo {{owner}}/{{repo}}
+gh attestation verify <file> \
+  --repo {{owner}}/{{repo}} \
+  --signer-workflow {{owner}}/{{repo}}/.github/workflows/release.yml \
+  --source-ref refs/heads/main
 ```
+
+The command fails if the file changed after the build, if the attestation was
+not issued by GitHub's Sigstore instance, or if the signer is not that
+workflow on `main`.
+
+## Vulnerability management policy
+
+**Dependencies (software composition analysis).**
+
+- Every pull request runs GitHub's dependency review (the `dependency-review`
+  job behind `gate`). It blocks a change that adds a dependency with a known
+  vulnerability of moderate severity or higher, a malware advisory, or a
+  license outside the allow list in `.github/dependency-review-config.yml`.
+- A finding that does not affect the project is suppressed only with a
+  written reason in that file (`allow-ghsas`), and is published as a VEX
+  statement (OpenVEX, in the release notes and the security advisory) saying
+  why it is not exploitable.
+- Dependabot alerts are fixed within 7 days for critical, 30 days for high,
+  90 days for moderate and low, in practice through Renovate's pull requests.
+- No release is published while an open critical or high alert applies to
+  what that release ships.
+
+**Code (static analysis).** {{CodeQL, or Semgrep on private code without Code
+Security}} runs on every pull request and every push to `main`, and its check
+is required for every change. A new finding of error or high severity blocks
+the merge; medium and lower are fixed within 90 days. A finding is dismissed
+only with a written reason, visible in the code scanning history.
