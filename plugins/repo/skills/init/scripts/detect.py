@@ -76,6 +76,7 @@ STANDARD_FILES: dict[str, list[str | tuple[str, ...]]] = {
     "security": [".github/workflows/codeql.yml", ".github/zizmor.yml"],
     "docs": ["docs/adr", "ARCHITECTURE.md", "docs/website"],
     "agents": ["CLAUDE.md", "AGENTS.md"],
+    "project": ["docs/roadmap.md", ".github/labels.json", ".github/workflows/tracking.yml"],
 }
 
 ON_LINE = re.compile(r"^['\"]?on['\"]?\s*:(.*)$")

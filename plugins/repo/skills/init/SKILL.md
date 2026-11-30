@@ -97,6 +97,11 @@ where it exists, four questions at most per call).
    small groups (monorepos only, one pull request per package). It fills
    `{{renovate-groups}}` (`groups-ecosystem`, `groups-weekly`, or the line is
    removed); see [references/areas/dependencies.md](references/areas/dependencies.md).
+8. **Project management**, at the standard and complete tiers only: whether to
+   plan the work as a roadmap of milestones mirrored to GitHub milestones,
+   labels and issue dependencies. Default no; recommend yes when the work
+   spans several milestones. See
+   [references/project-management.md](references/project-management.md).
 
 Then check what the **GitHub plan** allows for this visibility
 ([references/github-plans.md](references/github-plans.md)) and say upfront
@@ -158,6 +163,9 @@ workflow`, `build: add semantic-release`):
    [references/deploy/](references/deploy/model.md)
 10. documentation: [references/areas/docs.md](references/areas/docs.md)
 11. agent instructions: [references/areas/agents.md](references/areas/agents.md)
+12. project management, when chosen: [references/project-management.md](references/project-management.md);
+    plan the labels and milestones with `scripts/project_tracking.py` and
+    apply them once the user agrees, before the workflow is pushed
 
 Then run `scripts/latest_versions.py --root <repository> --write` (with
 `--allow-major` for a new repository), and generate the workflow lockfile
@@ -248,6 +256,7 @@ matrix is in [references/profiles-and-tiers.md](references/profiles-and-tiers.md
 | Cloudflare | `wrangler.toml` or `wrangler.jsonc`, or a Cloudflare target | [cloudflare](references/iac/cloudflare.md) | `templates/iac/cloudflare/` |
 | Deployment | An application with a target | [deploy](references/deploy/model.md) | `templates/deploy/` |
 | Renovate runner | Once per account: the central repository that runs Renovate | [renovate](references/renovate.md) | `templates/renovate/` |
+| Project management | Chosen in step 2 (standard and complete tiers), or `docs/roadmap.md` found | [project-management](references/project-management.md) | `templates/project/` |
 
 Terraform or OpenTofu found in a repository is kept and audited against the
 generic rules (pinning, OIDC, plan on pull requests), never replaced
@@ -275,11 +284,13 @@ scripts/
   latest_versions.py        Latest runtimes, actions, tools and modules; --write pins them
   github_settings.py        Plans and applies repository settings through gh api
   renovate_repos.py         Compares the account's Renovate preset and runner with the templates; --write updates a clone
+  project_tracking.py       Mirrors the roadmap to milestones, labels and issue dependencies; copied as the repository's sync_tracking.py
 references/
   profiles-and-tiers.md     Profiles, tiers, and what each adds
   github-plans.md           What each GitHub plan allows, and how the skill adapts
   settings.md               github_settings.py options, settings and manual steps
   renovate.md               Self-hosted Renovate: why, the runner, the shared preset
+  project-management.md     Optional module: roadmap, milestones, labels, issue dependencies
   areas/                    The fixed core, one file per area
   ecosystems/               dotnet.md, node.md, react.md, python.md
   iac/                      choosing.md, bicep.md, pulumi.md, cloudflare.md, ops-repo.md
@@ -288,6 +299,7 @@ templates/
   core/                     Files every repository gets (dot-github/, dot-editorconfig, ...)
   release/                  semantic-release configuration, release and preview workflows
   renovate/                 Per-repository config, shared preset, central runner
+  project/                  Roadmap, milestone specification, labels, issue forms, Tracking workflow
   ecosystems/<name>/        Configuration files and fragments of each ecosystem
   iac/<tool>/               Bicep, Pulumi and Wrangler files and workflows
   deploy/                   Deployment workflows per target
