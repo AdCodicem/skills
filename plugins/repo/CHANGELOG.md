@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/AdCodicem/skills/compare/repo-v0.4.0...repo-v0.5.0) (2026-11-30)
+
+
+### Features
+
+* **repo:** offer DCO sign-off and fill the OpenSSF Best Practices badge ([#36](https://github.com/AdCodicem/skills/issues/36)) ([a193f09](https://github.com/AdCodicem/skills/commit/a193f099c4f4bd63c6956c7871cedf9fe7d4aa74))
+
 ## [0.4.0](https://github.com/AdCodicem/skills/compare/repo-v0.3.0...repo-v0.4.0) (2026-11-30)
 
 
