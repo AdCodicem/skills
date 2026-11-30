@@ -41,7 +41,18 @@ jobs:
         with:
           client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
+          # Every repository the App is installed on: autodiscovery needs them
+          # all, and the App's installation choices already limit which ones.
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app]
+          # The App's own permissions, stated so the token gets no more.
+          permission-administration: read
+          permission-checks: write
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-statuses: write
+          permission-vulnerability-alerts: read
+          permission-workflows: write
 
       - uses: renovatebot/github-action@v46
         with:
