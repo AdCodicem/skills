@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0](https://github.com/AdCodicem/skills/compare/repo-v0.2.0...repo-v0.3.0) (2026-11-30)
+
+
+### Features
+
+* **repo:** audit and update the account's Renovate preset and runner ([#17](https://github.com/AdCodicem/skills/issues/17)) ([d0065a7](https://github.com/AdCodicem/skills/commit/d0065a77115e494a7452e5b29be9c60bac196f47))
+* **repo:** give the Renovate runner a CI so it can merge its own updates ([#26](https://github.com/AdCodicem/skills/issues/26)) ([b05c077](https://github.com/AdCodicem/skills/commit/b05c07710f600224245c92f18bcd63fc4d7f06a4))
+* **repo:** let solo admins bypass the rulesets through a pull request ([#23](https://github.com/AdCodicem/skills/issues/23)) ([4798c3e](https://github.com/AdCodicem/skills/commit/4798c3e409b007b39e9c78c3443e788552599199))
+* **repo:** offer Renovate grouping policies per repository ([#20](https://github.com/AdCodicem/skills/issues/20)) ([6f545ac](https://github.com/AdCodicem/skills/commit/6f545ac91a721e2b38406f76dfb60023d8cdff4c))
+
+
+### Bug Fixes
+
+* **repo:** grant the Renovate App commit statuses ([#15](https://github.com/AdCodicem/skills/issues/15)) ([c9bf358](https://github.com/AdCodicem/skills/commit/c9bf358ad2d3db52deb7215892d894cf9683b3eb))
+* **repo:** keep build(deps) as Renovate's default commit type ([#16](https://github.com/AdCodicem/skills/issues/16)) ([5e0feb7](https://github.com/AdCodicem/skills/commit/5e0feb711898233cf3682432ea2d6d0ccb219aa4))
+* **repo:** run pre-commit without pre-commit/action ([#25](https://github.com/AdCodicem/skills/issues/25)) ([ec24868](https://github.com/AdCodicem/skills/commit/ec248689ac14e2a450a4b626eacea3f610c50485))
+* **repo:** send the squash commit title and message together ([#24](https://github.com/AdCodicem/skills/issues/24)) ([8bb0ea3](https://github.com/AdCodicem/skills/commit/8bb0ea3cda96b8f1b00b1583332e7853d3058cbc))
+
 ## [0.2.0](https://github.com/AdCodicem/skills/compare/repo-v0.1.0...repo-v0.2.0) (2026-11-27)
 
 
