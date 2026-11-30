@@ -26,6 +26,7 @@ the language-agnostic [`repo`](../repo) plugin: `/repo:init`.
 | Skill | `/dotnet:fastendpoints` | Claude Code | FastEndpoints 9, on request (Minimal APIs stay the default): REPR endpoints, validation, problem details, OpenAPI, job queues, idempotency, tests, upgrade from v7/v8 |
 | Skill | `/dotnet:efcore` | Claude Code | EF Core 10/11: joins, named filters, complex types and JSON, ExecuteUpdate, vector and full-text search |
 | Skill | `/dotnet:tooling` | Claude Code | SDK 10/11: file-based apps, `.slnx`, Microsoft.Testing.Platform, NuGet audit and pruning, CPM |
+| Skill | `/dotnet:testing` | Claude Code | Unit, integration, mutation and architecture tests: xUnit v3, AwesomeAssertions, NSubstitute, Testcontainers, WireMock.Net, Stryker.NET, ArchUnitNET, by tier |
 | Skill | `/dotnet:value-objects` | Claude Code | Value objects and strongly typed ids with AdCodicem.ValueObjects: declaration, EF Core and API wiring, `UserId` audit actor, Bogus test data, `VO00xx` fixes |
 | Skill | `/dotnet:migrate` | Claude Code | Upgrade a solution to .NET 10 or 11 and work through the breaking changes |
 | Agent | `modernization-auditor` | Claude Code | Read-only audit of a codebase: modernization, obsolete APIs, upgrade risks |

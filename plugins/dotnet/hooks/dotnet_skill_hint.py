@@ -53,6 +53,11 @@ SKILLS = {
         "FastEndpoints 9 endpoints, groups, validation, OpenAPI, job queues, tests, upgrades",
         r"fast\s?-?endpoints",
     ),
+    "testing": (
+        "writing or setting up unit, integration, mutation and architecture tests",
+        r"\btest|mock|substitut|\bstub|fake\s?time|stryker|mutation|testcontainers|wiremock|"
+        r"respawn|assertion|archunit|coverage|xunit|nunit|mstest|bogus",
+    ),
     "value-objects": (
         "value objects and strongly typed ids with AdCodicem.ValueObjects, VO00xx diagnostics",
         r"value\s?objects?|valueobject|objets? valeurs?|primitive obsession|"
