@@ -20,6 +20,7 @@ python3 scripts/github_settings.py --repo OWNER/NAME --profile personal-oss \
 | `--environment NAME` | Creates or updates an environment limited to the default branch (repeat: `release`, `preview`, `staging`, `production`); `release` and `production` get `--reviewer` as required reviewer where the plan allows it |
 | `--release-app-id ID` | The release GitHub App's ID: may bypass `main` (to push the changelog commit and the tag) and is exempt from `main-human-gates` |
 | `--bots-app-id ID` | The Renovate App's ID, exempt from `main-human-gates`, so its updates merge without an up-to-date branch, the `CodeQL` check or a review |
+| `--description TEXT`, `--homepage URL`, `--topic NAME` (repeat) | The About box: set only while empty, never overwritten; topics are added to the existing ones, at most 20 |
 | `--admin-bypass pull-request\|none` | Lets the Admin role merge a pull request past both rulesets ("bypass rules" on the pull request), never push directly; default `pull-request` for personal profiles, `none` for company ones |
 | `--check NAME` | Replaces the default required checks (`gate`, `pr-title`, `workflows`, `pre-commit`) |
 | `--code-security` | The private repository has GitHub Code Security and Secret Protection |
@@ -46,6 +47,7 @@ applied, 1 changes pending or some failed, 2 the repository cannot be read.
 | Security | immutable releases | on where the API exposes it |
 | Security | CodeQL default setup | off where CodeQL runs: `codeql.yml` runs advanced setup |
 | Community | Discussions | open source profiles, standard tier |
+| About | description, website, topics | filled while empty; reported when the description or topics are missing |
 | Environments | deployment branch `main`, required reviewers | per `--environment` and plan |
 
 What each plan allows: [github-plans.md](github-plans.md). The script skips

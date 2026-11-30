@@ -335,3 +335,52 @@ def test_admin_bypass_replaces_an_always_bypass_set_by_hand():
     )
     _, changes = gs.plan(gs.GitHub(fake), REPO, "personal-oss")
     assert changes_by_setting(changes)["main"].body["bypass_actors"] == [ADMIN_PR_BYPASS]
+
+
+def test_empty_about_is_filled():
+    fake = FakeGh(responses())
+    _, changes = gs.plan(
+        gs.GitHub(fake),
+        REPO,
+        "personal-oss",
+        description="A library.",
+        homepage="https://example.org",
+        topics=["dotnet", "csharp"],
+    )
+    settings = changes_by_setting(changes)
+    assert settings["description"].action == "change"
+    assert settings["description"].body == {"description": "A library."}
+    assert settings["homepage"].body == {"homepage": "https://example.org"}
+    topics = settings["topics"]
+    assert (topics.method, topics.endpoint) == ("PUT", f"repos/{REPO}/topics")
+    assert topics.body == {"names": ["csharp", "dotnet"]}
+
+
+def test_about_is_never_overwritten_and_topics_are_only_added():
+    repo = responses()[("GET", f"repos/{REPO}")][1] | {
+        "description": "Written by hand.",
+        "topics": ["mine"],
+    }
+    fake = FakeGh(responses(overrides={("GET", f"repos/{REPO}"): (200, repo)}))
+    _, changes = gs.plan(
+        gs.GitHub(fake), REPO, "personal-oss", description="Proposed.", topics=["dotnet"]
+    )
+    settings = changes_by_setting(changes)
+    assert settings["description"].action == "ok"
+    assert "kept the current value" in settings["description"].reason
+    assert settings["topics"].body == {"names": ["dotnet", "mine"]}
+
+
+def test_missing_about_is_reported():
+    fake = FakeGh(responses())
+    _, changes = gs.plan(gs.GitHub(fake), REPO, "personal-oss")
+    settings = changes_by_setting(changes)
+    assert settings["description"].action == "skip"
+    assert "--description" in settings["description"].reason
+    assert "--topic" in settings["topics"].reason
+
+
+def test_invalid_topics_are_refused(capsys):
+    with pytest.raises(SystemExit):
+        gs.main(["--repo", REPO, "--profile", "personal-oss", "--topic", "Not Valid"])
+    assert "lowercase" in capsys.readouterr().err
