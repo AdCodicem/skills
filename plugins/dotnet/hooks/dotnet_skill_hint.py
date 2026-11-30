@@ -19,7 +19,8 @@ DOTNET_PROMPT = re.compile(
     r"|\bASP\.NET\b|\bEF\s?Core\b|\bEntity\s?Framework\b|\bDbContext\b|\bNuGet\b|\bMSBuild\b"
     r"|\bRoslyn\b|\bIAsyncEnumerable\b|\bxUnit\b|\bMSTest\b|\bNUnit\b|\bBlazor\b|\bRazor\b"
     r"|\bSystem\.(?:Text|Linq|IO|Net|Security|Collections|Threading)\b|\bLangVersion\b"
-    r"|\bTargetFramework\b|\bglobal\.json\b",
+    r"|\bTargetFramework\b|\bglobal\.json\b"
+    r"|\bAspire\b|\bAppHost\b|\bServiceDefaults\b",
     re.IGNORECASE,
 )
 
@@ -58,6 +59,10 @@ SKILLS = {
         r"value\s?objects?|valueobject|objets? valeurs?|primitive obsession|"
         r"strongly[\s-]typed\s?ids?|entityid|\bvo\d{4}\b|domain (?:type|primitive)|"
         r"createdby|modifiedby|audit (?:field|column)",
+    ),
+    "aspire": (
+        "Aspire AppHost, ServiceDefaults, local databases, caches, identity, brokers, publish",
+        r"aspire|apphost|service\s?defaults",
     ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",

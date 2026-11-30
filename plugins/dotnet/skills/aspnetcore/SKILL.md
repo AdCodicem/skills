@@ -69,7 +69,7 @@ are out of support. Blazor components are out of scope.
 | Custom WebAuthn library with Identity | Identity passkeys (`IdentitySchemaVersions.Version3`, explicit `ServerDomain`) | 10 |
 | Token antiforgery only, for form posts | Automatic CSRF (header based), on by default; CORS with explicit origins and `AllowCredentials` for trusted cross-origin callers | 11 |
 | `UseConcurrencyLimiter` | `AddRateLimiter(o => o.AddConcurrencyLimiter(...))` (namespace `Microsoft.AspNetCore.RateLimiting`) + `UseRateLimiter()` | 7 (required in 11) |
-| `OpenTelemetry.Instrumentation.AspNetCore` for HTTP spans | `AddSource("Microsoft.AspNetCore")` | 11 |
+| `OpenTelemetry.Instrumentation.AspNetCore` when only the required HTTP span attributes are needed | `AddSource("Microsoft.AspNetCore")`; keep the package for recommended attributes, `url.query`, SignalR/Blazor or request filters (rule in [aspire service-defaults](../aspire/references/service-defaults.md#aspnet-core-11-native-tracing)) | 11 |
 | `.ShortCircuit()` chains for health or robots endpoints | `[ShortCircuit]` attribute | 11 |
 | Manual `Url.IsLocalUrl` checks in Minimal APIs | `RedirectHttpResult.IsLocalUrl(url)` before redirecting | 10 |
 | `public partial class Program { }` for tests | Nothing: it is generated | 10 |
