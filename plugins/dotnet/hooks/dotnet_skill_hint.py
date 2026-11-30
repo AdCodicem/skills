@@ -53,6 +53,12 @@ SKILLS = {
         "FastEndpoints 9 endpoints, groups, validation, OpenAPI, job queues, tests, upgrades",
         r"fast\s?-?endpoints",
     ),
+    "value-objects": (
+        "value objects and strongly typed ids with AdCodicem.ValueObjects, VO00xx diagnostics",
+        r"value\s?objects?|valueobject|objets? valeurs?|primitive obsession|"
+        r"strongly[\s-]typed\s?ids?|entityid|\bvo\d{4}\b|domain (?:type|primitive)|"
+        r"createdby|modifiedby|audit (?:field|column)",
+    ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",
         r"upgrad|migrat|retarget|move (?:to|from) \.?net|passe[rz]? (?:en|à)|mont[ée]e de version",
