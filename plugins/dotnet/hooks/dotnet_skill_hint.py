@@ -19,7 +19,8 @@ DOTNET_PROMPT = re.compile(
     r"|\bASP\.NET\b|\bEF\s?Core\b|\bEntity\s?Framework\b|\bDbContext\b|\bNuGet\b|\bMSBuild\b"
     r"|\bRoslyn\b|\bIAsyncEnumerable\b|\bxUnit\b|\bMSTest\b|\bNUnit\b|\bBlazor\b|\bRazor\b"
     r"|\bSystem\.(?:Text|Linq|IO|Net|Security|Collections|Threading)\b|\bLangVersion\b"
-    r"|\bTargetFramework\b|\bglobal\.json\b",
+    r"|\bTargetFramework\b|\bglobal\.json\b"
+    r"|\bAspire\b|\bAppHost\b|\bServiceDefaults\b",
     re.IGNORECASE,
 )
 
@@ -47,6 +48,11 @@ SKILLS = {
         "SDK, CLI, csproj and props files, NuGet, tests, C# scripts",
         r"csproj|\.props|global\.json|nuget|nu\d{4}|dotnet (?:run|test|build|tool|new|sln|package)|"
         r"slnx?|msbuild|xunit|mstest|nunit|testing\.platform|script|dnx|analy[sz]er",
+    ),
+    "aspire": (
+        "Aspire AppHost, ServiceDefaults, local databases, caches, identity, brokers, publish",
+        r"aspire|apphost|service\s?defaults|docker[\s-]?compose|local (?:dev|setup|environment)|"
+        r"postgres|redis|keycloak|rabbitmq|kafka|nats|otlp|opentelemetry|health\s?check",
     ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",

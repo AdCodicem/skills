@@ -46,6 +46,8 @@ def event(prompt: str, cwd: Path | str = "") -> dict:
         ("Upgrade this solution to .NET 10", {"migrate"}),
         ("Fix NU1903 in our csproj", {"tooling"}),
         ("Modernise ce code C# s'il te plaît", {"csharp"}),
+        ("Add a Postgres and Redis to the AppHost of this solution", {"aspire"}),
+        ("Ajoute Aspire à cette solution", {"aspire"}),
     ],
 )
 def test_dotnet_prompts_get_matching_skills(tmp_path: Path, prompt: str, expected: set) -> None:
