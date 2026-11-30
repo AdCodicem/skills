@@ -41,6 +41,30 @@ packaged for claude.ai and the Claude API.
   skills copy: Renovate, the pre-commit syntax hooks and the version scripts
   leave them alone, and so should repository-wide edits.
 
+## OpenSSF claims: keep them true
+
+The project claims the OpenSSF Best Practices badge, passing and OSPS
+Baseline level 2 ([project 17320](https://www.bestpractices.dev/projects/17320)).
+Every change that touches what a claim rests on updates its evidence in the
+same pull request:
+
+- A GitHub App, collaborator, environment, secret or permission added,
+  changed or removed: `GOVERNANCE.md` (access table) and, for a secret, its
+  rotation.
+- A new hook, script entry point, network call, workflow trigger or release
+  step: `docs/security-assessment.md` (attack surface, threats, review date)
+  and `docs/architecture.md` (actors, interfaces).
+- A new dependency type, registry or update tool: the dependencies section of
+  `docs/architecture.md`, and `.github/dependency-review-config.yml` if a
+  license must be allowed.
+- A change to releases, support or verification: `SECURITY.md`.
+- Never remove or weaken the `gate`, `dco`, `dependency-review`, CodeQL,
+  attestation or approval steps, the rulesets, or the private reporting
+  channel without the maintainer's explicit decision, recorded in an ADR.
+- To check for drift, run `/repo:compliance` (or
+  `python plugins/repo/skills/init/scripts/bestpractices.py --project 17320
+  --section baseline-2 --unanswered`).
+
 ## Commands
 
 ```bash
