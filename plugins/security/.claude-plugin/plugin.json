@@ -9,5 +9,12 @@
   "homepage": "https://github.com/AdCodicem/skills/tree/main/plugins/security",
   "repository": "https://github.com/AdCodicem/skills",
   "license": "MIT",
-  "keywords": ["security", "owasp", "asvs", "hardening", "threat-modeling", "dotnet"]
+  "keywords": [
+    "security",
+    "owasp",
+    "asvs",
+    "hardening",
+    "threat-modeling",
+    "dotnet"
+  ]
 }

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/AdCodicem/skills/compare/repo-v0.5.0...repo-v0.6.0) (2026-11-30)
+
+
+### Features
+
+* **repo:** carry OSPS Baseline level 3 and add the compliance skill ([#46](https://github.com/AdCodicem/skills/issues/46)) ([1993466](https://github.com/AdCodicem/skills/commit/199346629ff4fc3e8c13b70c2dd873bcb7e51a79))
+* **repo:** guide nuget.org trusted publishing step by step ([#40](https://github.com/AdCodicem/skills/issues/40)) ([07982ad](https://github.com/AdCodicem/skills/commit/07982ade17ea1f8f756039526770f6168de73e57))
+
+
+### Bug Fixes
+
+* **repo:** read OSPS answers under their IDs in bestpractices.py ([#41](https://github.com/AdCodicem/skills/issues/41)) ([db468f8](https://github.com/AdCodicem/skills/commit/db468f83d1c761e08c8247131a2217990d3da3d6))
+
 ## [0.5.0](https://github.com/AdCodicem/skills/compare/repo-v0.4.0...repo-v0.5.0) (2026-11-30)
 
 
