@@ -280,13 +280,18 @@ OIDC_ACTIONS = (
     re.compile(r"uses:\s*['\"]?NuGet/login@", re.IGNORECASE),
     re.compile(r"uses:\s*['\"]?pypa/gh-action-pypi-publish@", re.IGNORECASE),
 )
-# Container image scanners, recognized by their action or their command line.
+# Container image scanners, recognized by their action (the Grype one also
+# through its download-grype sub-action) or their command line (Trivy's image
+# command, `image` or `i`, possibly after global flags such as `--quiet`).
 IMAGE_SCANNERS = {
     "grype": re.compile(
-        r"uses:\s*['\"]?anchore/scan-action@|^[\s-]*(?:run:\s*)?grype\s", re.IGNORECASE | re.M
+        r"uses:\s*['\"]?anchore/scan-action(?:/download-grype)?@"
+        r"|^[\s-]*(?:run:\s*)?grype\s",
+        re.IGNORECASE | re.M,
     ),
     "trivy": re.compile(
-        r"uses:\s*['\"]?aquasecurity/trivy-action@|^[\s-]*(?:run:\s*)?trivy\s+image\s",
+        r"uses:\s*['\"]?aquasecurity/trivy-action@"
+        r"|^[\s-]*(?:run:\s*)?trivy(?:\s+--?[\w-]+(?:[ =](?!-)[^\s-][^\s]*)?)*\s+(?:image|i)\s",
         re.IGNORECASE | re.M,
     ),
 }

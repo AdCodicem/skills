@@ -27,11 +27,15 @@ jobs:
     needs: [plan, verify]
     if: needs.plan.outputs.release_type != '' && !inputs.dry_run
     uses: ./.github/workflows/container.yml
+    # What container.yml's jobs declare: packages, attestations and id-token
+    # for the push; security-events and actions for the scan's SARIF upload.
     permissions:
       contents: read
       packages: write
       attestations: write
       id-token: write
+      security-events: write
+      actions: read
     with:
       ref: ${{ github.sha }}
 

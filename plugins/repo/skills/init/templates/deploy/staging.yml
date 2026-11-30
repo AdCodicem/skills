@@ -24,10 +24,13 @@ jobs:
   # branches to be up to date), so run the full CI on it before deploying.
   verify:
     uses: ./.github/workflows/ci.yml
-    # Grant what ci.yml's jobs declare (id-token: write when they upload
-    # coverage to Codecov with OIDC), or those jobs fail to start.
+    # Grant what ci.yml's jobs declare, or the whole workflow fails to start;
+    # drop a line when no job of ci.yml asks for it.
     permissions:
       contents: read
+      id-token: write # tokenless coverage upload, when ci.yml has it
+      security-events: write # container-scan's SARIF upload (GHCR module)
+      actions: read # container-scan's SARIF upload on a private repository
 
   # Container targets only: build the image of this commit once, push it as
   # sha-<commit>, attest it. Staging and production deploy these same bytes.
@@ -36,11 +39,15 @@ jobs:
   image:
     needs: verify
     uses: ./.github/workflows/container.yml
+    # What container.yml's jobs declare: packages, attestations and id-token
+    # for the push; security-events and actions for the scan's SARIF upload.
     permissions:
       contents: read
       packages: write
       attestations: write
       id-token: write
+      security-events: write
+      actions: read
     with:
       ref: ${{ github.sha }}
 

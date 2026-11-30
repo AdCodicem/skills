@@ -166,6 +166,28 @@ def test_image_scanners(tmp_path):
     assert workflows[".github/workflows/cli.yml"]["image_scan"] == ["trivy"]
 
 
+def test_image_scanner_variants():
+    found = {
+        name: [label for label, scanner in detect.IMAGE_SCANNERS.items() if scanner.search(text)]
+        for name, text in {
+            "download-grype": "      - uses: anchore/scan-action/download-grype@v7\n",
+            "trivy-i": "      - run: trivy i app:dev\n",
+            "trivy-flags": "      - run: trivy --quiet --cache-dir /tmp/trivy image app:dev\n",
+            "trivy-flag-equals": "        trivy --debug --timeout=10m i app:dev\n",
+            "trivy-fs": "      - run: trivy fs .\n",
+            "trivy-config-flag": "      - run: trivy --config trivy.yaml config .\n",
+        }.items()
+    }
+    assert found == {
+        "download-grype": ["grype"],
+        "trivy-i": ["trivy"],
+        "trivy-flags": ["trivy"],
+        "trivy-flag-equals": ["trivy"],
+        "trivy-fs": [],
+        "trivy-config-flag": [],
+    }
+
+
 def test_github_context_and_profile_suggestion():
     responses = {
         ("gh", "api", "repos/me/lib"): json.dumps(

@@ -81,6 +81,14 @@
 
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+    <!--
+      Every change to the public API is declared in the project's
+      PublicAPI.Unshipped.txt (the analyzer reads PublicAPI.Shipped.txt and
+      PublicAPI.Unshipped.txt next to the project file by itself): an
+      undeclared public symbol is RS0016, an error with warnings as errors.
+      Both files start with `#nullable enable`.
+    -->
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

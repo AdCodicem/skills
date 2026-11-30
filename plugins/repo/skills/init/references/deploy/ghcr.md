@@ -16,6 +16,15 @@ The shared model (staging on merge, production on approval, the hand-over from
 | --- | --- | --- |
 | `templates/deploy/ghcr/container.yml` | `.github/workflows/container.yml` | Reusable: build the image of a commit, scan it, push it as `sha-<commit>`, attest it; reuse it if it exists |
 | `templates/deploy/ghcr/ci-jobs.yml` | jobs of `ci.yml`, in `gate.needs` | `container-build` and `container-scan`: build the image on every pull request without pushing it, and scan it |
+
+A called workflow's jobs cannot ask for more than the calling job grants: the
+whole run fails at startup otherwise. The scans upload SARIF, so with this
+module every job that calls `ci.yml` (`verify` in `staging.yml`,
+`release.yml` and `preview.yml`) and every job that calls `container.yml`
+(`image` in `staging.yml`, `release-jobs.yml` and, at the complete tier,
+`preview.yml`) grants `security-events: write` and `actions: read`, on top of
+what it already grants. The templates carry these lines; remove them, with the
+fragment, from a repository that ships no image.
 | `templates/deploy/ghcr/release-publish.yml` | the `publish` job of `release.yml` | Add `<version>`, `<major>.<minor>` and `latest` to the released digest |
 | `templates/deploy/staging.yml` | `.github/workflows/staging.yml` | Its `image` job calls `container.yml` before deploying staging |
 | `templates/deploy/release-jobs.yml` | `release.yml` | Its `image` job calls `container.yml` before `deploy-production` |
@@ -52,6 +61,12 @@ installs the Grype release it pins, so the action's SHA pin fixes the scanner
 version too, and `scripts/latest_versions.py --write` resolves it at
 generation like every other action.
 
+- **A reused image is not scanned again**: when `check` finds `sha-<commit>`
+  (a release of a commit staging already pushed), `container.yml` skips
+  `build`, `scan` and `push`, because the digest is the one scanned before
+  its push and rebuilding it to rescan would break "one build per commit".
+  The pull request scan of the next change, and Renovate's base-image
+  updates, catch vulnerabilities published since.
 - **Threshold**: `severity-cutoff: high`. At the standard and complete tiers,
   `fail-build: true`: a critical or high vulnerability fails the job, so the
   pull request cannot merge and the image is never pushed. At the minimal

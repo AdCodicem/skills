@@ -55,6 +55,7 @@ updates need none, and no workflow approves anything
 | Code of Conduct, FUNDING, Discussions (per profile) | | ✓ | ✓ |
 | Static analysis gate: CodeQL advanced setup and its required check, or Semgrep on private code without Code Security | | ✓ | ✓ |
 | Scorecard workflow and badge, Codecov (public profiles) | | ✓ | ✓ |
+| Container image scan blocks critical and high vulnerabilities (`fail-build: true`), when the repository builds an image ([ghcr](deploy/ghcr.md)); at the minimal tier the scan still runs and reports, with `fail-build: false` | | ✓ | ✓ |
 | Stale issues and pull requests workflow | | ✓ | ✓ |
 | `docs/adr/` with the first record | | ✓ | ✓ |
 | Project management: roadmap mirrored to milestones, labels and issue dependencies ([project-management](project-management.md)) | | asked | asked |

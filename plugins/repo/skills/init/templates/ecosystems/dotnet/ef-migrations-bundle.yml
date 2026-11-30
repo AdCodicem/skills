@@ -1,0 +1,23 @@
+# Fragment (optional): steps for the `pack` job of release.yml (and
+# preview.yml), when the application applies its EF Core migrations with a
+# bundle instead of at startup. It builds a self-contained executable for the
+# Linux runners, uploaded as the `efbundle` artifact; the deploy job of the target downloads it and runs it against the
+# environment's database before the new version starts
+# (`./efbundle --connection "$CONNECTION"`, the connection from the
+# environment, never a stored secret where OIDC or a managed identity exists).
+# Fill {{migrations-project}} and {{startup-project}} as in
+# ef-migrations-check.yml.
+steps:
+  - name: Build the migrations bundle
+    run: |
+      dotnet tool restore
+      dotnet ef migrations bundle --configuration Release --self-contained \
+        --target-runtime linux-x64 --output artifacts/efbundle \
+        --project {{migrations-project}} --startup-project {{startup-project}}
+
+  - uses: actions/upload-artifact@v7
+    with:
+      name: efbundle
+      path: artifacts/efbundle
+      if-no-files-found: error
+      retention-days: 7
