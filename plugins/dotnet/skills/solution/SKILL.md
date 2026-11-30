@@ -18,16 +18,19 @@ architecture rules that fail the build.
 
 | Owner | Owns |
 | --- | --- |
-| **This skill** | Solution and project layout, architecture, application code (`Program.cs`, endpoints, handlers, domain, data access), test projects, Aspire AppHost and ServiceDefaults, local Docker, `docs/architecture.md` |
-| `/repo:init` (repo plugin) | Repository files: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `nuget.config`, analyzers and `.editorconfig` rules, CI, release, container image publishing, NuGet trusted publishing |
+| **This skill** | Solution and project layout, architecture, application code (`Program.cs`, endpoints, handlers, domain, data access), test projects, Aspire AppHost and ServiceDefaults, local Docker, the `Dockerfile` of a deployable app, `docs/architecture.md` |
+| `/repo:init` (repo plugin) | Repository files: `CLAUDE.md`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `nuget.config`, analyzers and `.editorconfig` rules, CI, release, container image publishing, NuGet trusted publishing |
 | `/security:harden` (security plugin) | Application hardening: headers, Kestrel limits, CORS, data protection, container and deployment hardening, threat model |
 
-Never write a file that `/repo:init` owns. When the solution needs one (a new
-package version in `Directory.Packages.props`, a CI job), say what is needed and
-hand it to `/repo:init`, or tell the user to run it when the plugin is missing.
-For a NuGet library, publishing follows the `/repo:init` guide
-`references/guides/nuget-trusted-publishing.md` (repo plugin): point to it,
-never restate it.
+Never write a file that `/repo:init` owns, with no exception. Add packages
+with `dotnet add package`, which writes the version to `Directory.Packages.props`
+when `/repo:init` has set up central package management. When the solution
+needs anything else from that list (a CI job, an analyzer, a `CLAUDE.md`
+command), say what is needed and hand it to `/repo:init`, or tell the user to
+run it when the plugin is missing. For a NuGet library, publishing follows the
+repo plugin's guide
+`plugins/repo/skills/init/references/guides/nuget-trusted-publishing.md` (in the
+`init` skill): point to it, never restate it.
 
 ## Before acting
 
@@ -41,14 +44,16 @@ never restate it.
    It reports target frameworks, SDK pin, C# version, ASP.NET Core, EF Core,
    Aspire and test stacks. Also read the `.sln`/`.slnx`, the project SDKs
    (`Microsoft.NET.Sdk.Web`, `Microsoft.NET.Sdk.Worker`, `PackAsTool`,
-   `IsPackable`), `Directory.*.props`, `LICENSE`, `CLAUDE.md` or `AGENTS.md`,
-   `docs/architecture.md` and any tier recorded by `/repo:init`.
+   `IsPackable`), `Directory.*.props`, `LICENSE`, `CLAUDE.md`, `Dockerfile`,
+   `docs/architecture.md` and the workflows `/repo:init` wrote (they show
+   whether it publishes images or packages).
 2. **Pick the mode**: *initialize* (no solution, or an empty one) or *update*
    (an existing solution).
 3. **Ask only what detection cannot answer**, in one message, with a proposed
    default for each (details in [references/workflow.md](references/workflow.md)):
    - project type: web API, worker, NuGet library or CLI (UI apps are out of scope);
-   - tier: minimal, standard or complete (default: what `/repo:init` recorded, else standard);
+   - tier: minimal, standard or complete, inferred from the repository (what
+     `/repo:init` set up, the size of the solution), else asked (default: standard);
    - the business modules or features, when an architecture is to be proposed;
    - database and identity needs; whether a SPA will call the API (BFF);
    - the project license, when there is no `LICENSE` file.
@@ -92,7 +97,9 @@ Load the reference for each concern you touch; they hold the details and the
   OTLP, OpenTelemetry traces and metrics.
 - **Cloud and local environment** ([references/cloud.md](references/cloud.md)):
   stateless services, Aspire for local dev (`/dotnet:aspire`), Compose files from
-  `aspire publish`, SDK container build or a Dockerfile, User Secrets in dev,
+  `aspire publish`, a multi-stage `Dockerfile` (digest-pinned bases, chiseled
+  non-root runtime) for an app whose image `/repo:init` publishes, the SDK
+  container build only for local use or on request, User Secrets in dev,
   secret managers behind per-cloud adapters.
 - **Code rules** ([references/code-rules.md](references/code-rules.md)):
   `TimeProvider`, `DateTimeOffset` for every date and time, System.Text.Json
@@ -125,13 +132,19 @@ Load the reference for each concern you touch; they hold the details and the
    them to the layout in [references/architecture.md](references/architecture.md).
 3. Write the composition root, one working vertical slice end to end (endpoint
    or command, handler, persistence, test), and the cross-cutting setup for the
-   tier: value objects, auth, observability, Aspire.
+   tier: value objects, auth, observability, Aspire, and the `Dockerfile` of a
+   deployable web API or worker ([references/cloud.md](references/cloud.md#container-images)).
 4. Create the test projects through `/dotnet:testing` ("Set up test projects").
 5. Write `docs/architecture.md` (layout, dependency rules, where a new feature
-   goes) and add the build, test and run commands to `CLAUDE.md` or `AGENTS.md`
-   when the repository has one.
-6. List what `/repo:init` must add (central package versions, analyzers, CI,
-   release, image or NuGet publishing) and offer to run it.
+   goes) at the standard tier and up. Do not edit `CLAUDE.md`.
+6. Report what `/repo:init` must add, and offer to run it:
+   - the build, test and run commands, for its `CLAUDE.md`;
+   - `Microsoft.CodeAnalysis.PublicApiAnalyzers` for packable libraries;
+   - the EF Core `dotnet ef migrations has-pending-model-changes` CI check and
+     a migrations bundle (`dotnet ef migrations bundle`), when the solution
+     uses EF Core migrations;
+   - the image pipeline for the `Dockerfile`, or NuGet publishing, and any
+     other CI, release or analyzer change.
 
 ### Update
 

@@ -37,9 +37,9 @@ and `/dotnet:fastendpoints`. This file holds the solution-level choices.
 - A UI only in development: Scalar (`Scalar.AspNetCore`, MIT) with
   `app.MapScalarApiReference()`.
 - Swashbuckle only where the project already depends on it.
-- Versioning: `Asp.Versioning` supports .NET 10 but not .NET 11 OpenAPI yet;
-  on .NET 11, version with route groups (`/v1`, `/v2`) until it does. Check the
-  latest release before choosing.
+- Versioning: check at run time whether the latest `Asp.Versioning` release
+  supports the target framework and its OpenAPI generator; if it does not,
+  version with route groups (`/v1`, `/v2`) until it does.
 
 ## HTTP QUERY (RFC 10008)
 

@@ -14,10 +14,10 @@ Package versions in this skill and its siblings are a floor checked on
 
 Check the package supports the solution's target framework, is not deprecated
 or vulnerable, and still has releases (a last release years ago is a finding).
-Preview packages only on the user's explicit OK. Versions go in
-`Directory.Packages.props` when the solution uses Central Package Management:
-that file belongs to `/repo:init`, so state the versions and let it write them,
-or write them only when the user asks you to.
+Preview packages only on the user's explicit OK. Add packages with
+`dotnet add package <PackageId> --version <version>`: with central package
+management (set up by `/repo:init`), it writes the version to
+`Directory.Packages.props` itself. Never edit that file by hand.
 
 ## License policy
 

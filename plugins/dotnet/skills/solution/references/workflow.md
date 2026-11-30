@@ -6,7 +6,7 @@
 | --- | --- |
 | Project type | `Microsoft.NET.Sdk.Web` (web API), `Microsoft.NET.Sdk.Worker` or a `BackgroundService` host (worker), `<PackAsTool>true</PackAsTool>` or `OutputType Exe` with `System.CommandLine` (CLI), `<IsPackable>true</IsPackable>` or `PackageId` on a class library (NuGet library) |
 | Target framework, SDK | `detect_target.py`, `global.json` |
-| Tier | A tier recorded by `/repo:init` (`CLAUDE.md`, `docs/`), otherwise infer from size: one project and no database is minimal, several modules or services is complete |
+| Tier | Inferred from the repository: what `/repo:init` set up (CodeQL, Scorecard, `docs/adr/` mean standard or complete) and the size of the solution (one project and no database is minimal, several modules or services is complete); ask when unsure |
 | License | `LICENSE`, `PackageLicenseExpression` in `Directory.Build.props` |
 | Architecture in use | Folder names (`Domain`, `Application`, `Infrastructure`, `Features`, `Modules`), project references, `docs/architecture.md`, `docs/adr/` |
 | Database | EF Core provider packages, connection strings, Aspire resources, Testcontainers modules |
@@ -24,7 +24,7 @@ stack, JSON library, test naming): state it in the plan instead.
 | --- | --- | --- | --- |
 | Web API | `dotnet new webapi` | Endpoints, OpenAPI, auth, problem details, health checks, rate limiting | Controllers by default, Razor, static files |
 | Worker | `dotnet new worker` | `BackgroundService` hosts, `TimeProvider`, health checks, graceful shutdown, idempotent message handling | An HTTP stack beyond health endpoints |
-| NuGet library | `dotnet new classlib` | A small public API, XML docs, `PublicAPI.Shipped.txt` analyzers through `/repo:init`, multi-targeting only when consumers need it, no host dependencies | Logging providers, DI containers or configuration binding forced on consumers (offer an optional `AddXxx` extension in a separate package) |
+| NuGet library | `dotnet new classlib` | A small public API, XML docs, `Microsoft.CodeAnalysis.PublicApiAnalyzers` added by `/repo:init`, multi-targeting only when consumers need it, no host dependencies | Logging providers, DI containers or configuration binding forced on consumers (offer an optional `AddXxx` extension in a separate package) |
 | CLI | `dotnet new console` | `System.CommandLine`, exit codes, `--help`, `PackAsTool` when distributed as a .NET tool, Native AOT when startup matters | Aspire, a database unless the tool needs one |
 
 A file-based app (`dotnet run app.cs`) is enough for a one-file script; say so
@@ -85,9 +85,9 @@ third-party calls, clock-dependent tests, naming (`/dotnet:testing` review mode)
 
 ### Agent readiness
 
-No `docs/architecture.md`, no build and test commands in
-`CLAUDE.md` or `AGENTS.md`, no architecture tests guarding the layout (standard
-tier and up), slow or flaky tests that make an agent's feedback loop unreliable.
+No `docs/architecture.md`, no architecture tests guarding the
+layout (standard tier and up), missing or wrong build and test commands in
+`CLAUDE.md` (a finding to hand to `/repo:init`, which owns that file), slow or flaky tests that make an agent's feedback loop unreliable.
 
 ## Update: the plan
 

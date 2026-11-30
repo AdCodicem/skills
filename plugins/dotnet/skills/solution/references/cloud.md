@@ -35,13 +35,23 @@ dependencies only is acceptable; replace it when Aspire arrives.
 
 ## Container images
 
-- Default: SDK container build, `dotnet publish -t:PublishContainer`, no
-  Dockerfile. Set `ContainerRepository`, `ContainerFamily` (chiseled images
-  when the app needs no shell) and the non-root `app` user (the default) in the
-  project file.
-- A Dockerfile only when the image needs what the SDK build cannot do (native
-  dependencies installed with a package manager, several processes): multi-stage,
-  pinned base image digests, non-root user.
+- **Default for a deployable app** (a web API or worker whose image
+  `/repo:init` builds, scans and publishes): a multi-stage `Dockerfile` at the
+  repository root, because the `/repo:init` image workflow builds `./Dockerfile`
+  with `docker/build-push-action`:
+  - a build stage on the .NET SDK image that restores (copy the project files
+    and `Directory.*.props` first, for layer caching), then publishes in
+    Release;
+  - a runtime stage on the chiseled ASP.NET Core or runtime image (no shell, no
+    package manager), running as the non-root `app` user;
+  - every base image pinned by digest (`mcr.microsoft.com/dotnet/sdk:<tag>@sha256:<digest>`),
+    resolved at run time from the registry, never copied from an example;
+  - a `.dockerignore` that excludes `bin/`, `obj/`, `.git/` and local secrets.
+- **SDK container build** (`dotnet publish -t:PublishContainer`, with
+  `ContainerRepository` and `ContainerFamily` in the project file) only for
+  local or development images, or when the user opts out of the `/repo:init`
+  image pipeline. Aspire builds its `AddDotnetProject` resources this way;
+  `PublishAsDockerFile()` makes it use the `Dockerfile` instead.
 - Building, scanning, signing and pushing images in CI belong to `/repo:init`;
   image hardening to `/security:harden`.
 

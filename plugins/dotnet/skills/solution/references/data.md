@@ -13,9 +13,10 @@ the solution-level choices.
    distribution), and the user agrees.
 2. **EF Core when the provider is mature** for the database and the EF version
    (Npgsql, SQL Server, SQLite, Cosmos DB): check it supports the EF Core major
-   the solution targets. Otherwise use the database's **native driver** (for
-   example MongoDB.Driver while its EF provider lags a major behind, no
-   migrations), with hand-written repositories.
+   the solution targets, and whether it supports migrations; check the
+   provider's current release at run time. Otherwise use the database's
+   **native driver** (MongoDB.Driver rather than an EF provider that trails the
+   EF Core major), with hand-written repositories.
 3. Dapper only for a few hot read paths where EF Core projections are measured
    too slow.
 
@@ -34,9 +35,9 @@ Testcontainers with the real engine (`/dotnet:testing`).
 - **Migrations are applied once, never at every replica's startup**: a
   migration worker under Aspire, or an EF Core bundle
   (`dotnet ef migrations bundle`) run as a one-shot job before the deployment
-  (`/dotnet:aspire`, `references/resources.md` there). Running the bundle in
-  CI belongs to `/repo:init`; ask it to also fail the build on pending model
-  changes (`dotnet ef migrations has-pending-model-changes`).
+  (`/dotnet:aspire`, `references/resources.md` there). Building the migrations
+  bundle in CI and the `dotnet ef migrations has-pending-model-changes` check
+  belong to `/repo:init`: hand both to it.
 - Concurrency tokens on aggregates that are edited concurrently (`xmin` on
   PostgreSQL, `rowversion` on SQL Server).
 - Value objects map through the AdCodicem.ValueObjects EF Core conventions

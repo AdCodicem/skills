@@ -71,11 +71,16 @@ SKILLS = {
     ),
     "solution": (
         "creating or updating a whole solution: architecture, CQRS, project setup by tier",
-        r"new (?:\.net |dotnet |c# )?(?:solution|project|web ?api|service|worker|library|cli)|"
-        r"scaffold|bootstrap|initiali[sz]e|state of the art|[ée]tat de l'art|nouvelle solution|"
-        r"clean architecture|modular monolith|vertical slices?|architecture(?! test)|cqrs|"
-        r"mediatr|automapper|masstransit|wolverine|worker service|audit (?:this|the|my|our) "
-        r"(?:\.net |dotnet )?solution",
+        r"\bnew (?:\.net |dotnet |c# )?(?:solution|project|web ?api|worker|app|library|cli)\b|"
+        r"\b(?:scaffold|bootstrap|initiali[sz]e|set up)(?: (?:a|an|the|this|our|my|new|"
+        r"\.net|dotnet|c#))* (?:solution|project|web ?api|api|service|worker|app)\b|"
+        r"\b(?:solution|project|app|api|service) architecture\b|"
+        r"\barchitecture (?:of|for) (?:the|this|our|my|a|an) (?:\.net |dotnet )?"
+        r"(?:solution|project|web ?api|api|service|worker|app)\b|"
+        r"\bclean architecture\b|\bmodular monolith\b|\bvertical slices?\b|"
+        r"\bstate[ -]of[ -]the[ -]art\b|[ée]tat de l['’]art|\bnouvelle solution\b|"
+        r"\b(?:cqrs|mediatr|automapper|masstransit|wolverine)\b|\bworker service\b|"
+        r"\baudit (?:this|the|my|our) (?:\.net |dotnet )?solution\b",
     ),
     "migrate": (
         "upgrading a solution to .NET 10 or 11",
