@@ -52,6 +52,8 @@ def event(prompt: str, cwd: Path | str = "") -> dict:
         ("Wrap this email string in a value object in our .NET 10 API", {"value-objects"}),
         ("Fix VO0010 in this C# file", {"value-objects"}),
         ("Évite la primitive obsession dans ce code C#", {"value-objects"}),
+        ("Add a Postgres and Redis to the AppHost of this solution", {"aspire"}),
+        ("Ajoute Aspire à cette solution", {"aspire"}),
     ],
 )
 def test_dotnet_prompts_get_matching_skills(tmp_path: Path, prompt: str, expected: set) -> None:
@@ -73,6 +75,19 @@ def test_minimal_api_prompts_do_not_name_fastendpoints(tmp_path: Path) -> None:
     text = context(run_hook(event("Add a POST endpoint to my ASP.NET Core minimal API", tmp_path)))
     assert "- dotnet:aspnetcore:" in text
     assert "fastendpoints" not in text
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Add a health check for the DbContext",
+        "Write an EF Core query on our Postgres DbContext",
+    ],
+)
+def test_infrastructure_words_alone_do_not_hint_aspire(tmp_path: Path, prompt: str) -> None:
+    text = context(run_hook(event(prompt, tmp_path)))
+    assert "dotnet plugin" in text
+    assert "- dotnet:aspire:" not in text
 
 
 @pytest.mark.parametrize(
