@@ -49,6 +49,11 @@ SKILLS = {
         r"csproj|\.props|global\.json|nuget|nu\d{4}|dotnet (?:run|test|build|tool|new|sln|package)|"
         r"slnx?|msbuild|xunit|mstest|nunit|testing\.platform|script|dnx|analy[sz]er",
     ),
+    "testing": (
+        "writing or setting up unit, integration, mutation and architecture tests",
+        r"\btest|mock|substitut|\bstub|fake\s?time|stryker|mutation|testcontainers|wiremock|"
+        r"respawn|assertion|archunit|coverage|xunit|nunit|mstest|bogus",
+    ),
     "value-objects": (
         "value objects and strongly typed ids with AdCodicem.ValueObjects, VO00xx diagnostics",
         r"value\s?objects?|valueobject|objets? valeurs?|primitive obsession|"
