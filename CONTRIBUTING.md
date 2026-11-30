@@ -4,6 +4,21 @@ Thank you for considering a contribution. This repository follows GitHub Flow:
 `main` is always releasable, work happens on short-lived branches, and every
 change lands through a pull request that is squash-merged.
 
+Who maintains the project and how decisions are made: [GOVERNANCE](GOVERNANCE.md).
+How the pieces fit together: [architecture](docs/architecture.md).
+
+## Report a bug or ask for a feature
+
+1. Search the [open issues](https://github.com/AdCodicem/skills/issues) first.
+2. Open an issue with the **Bug report** or **Feature request** form:
+   <https://github.com/AdCodicem/skills/issues/new/choose>. For a bug, give
+   the plugin and its version (`/plugin`, or the plugin's `CHANGELOG.md`),
+   where it happened (Claude Code, claude.ai, Claude API), what you asked,
+   what you expected and what happened, and the smallest reproduction.
+3. Questions go to [Discussions](https://github.com/AdCodicem/skills/discussions).
+
+A security problem never goes in a public issue: follow [SECURITY](SECURITY.md).
+
 ## Set up
 
 Python 3.11 (the version of the Claude API code execution container, pinned in

@@ -70,6 +70,9 @@ heavy lifting: `/new-plugin`, `/new-skill`, `/validate` and `/run-evals`.
 - [Testing](docs/testing.md): the four test layers, none of them billed
 - [Releasing](docs/releasing.md): release-please, packaging, one-time setup
 - [Decision records](docs/adr)
+- [Architecture](docs/architecture.md): what ships, actors, interfaces, related repositories, dependencies
+- [Security assessment](docs/security-assessment.md): threats and controls
+- [Contributing](CONTRIBUTING.md), [governance](GOVERNANCE.md), [security policy](SECURITY.md)
 
 ## License
 

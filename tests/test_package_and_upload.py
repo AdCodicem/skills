@@ -110,3 +110,13 @@ def test_upload_dry_run_makes_no_call(built):
     assert upload(out, None, dry_run=True) == [
         "[dry-run] would create 'demo-portable' from demo-portable.zip"
     ]
+
+
+def test_package_includes_the_repository_license(repo, tmp_path):
+    write(repo / "LICENSE", "MIT License\n")
+    create_plugin(repo, "demo", "Demo.", "", [])
+    create_skill(repo, "demo", "portable", "Portable skill.", ["claude-code", "claude-ai"])
+    out = tmp_path / "dist"
+    package(select_plugins(repo, [], include_examples=False), out)
+    with zipfile.ZipFile(out / "demo-portable.zip") as archive:
+        assert archive.read("demo-portable/LICENSE").startswith(b"MIT License")
