@@ -130,12 +130,25 @@ def load(project: int, section: str, get: Fetch) -> tuple[dict, dict[str, dict[s
     return data, parse_criteria(get(CRITERIA + file_name), key)
 
 
+def osps_id(name: str) -> str:
+    """`osps_ac_01_01` -> `OSPS-AC-01.01`, the key the project JSON uses."""
+    parts = name.split("_")
+    if len(parts) != 4 or parts[0] != "osps":
+        return name
+    return f"OSPS-{parts[1].upper()}-{parts[2]}.{parts[3]}"
+
+
+def status(data: dict, name: str) -> str:
+    """The saved status of a criterion: passing criteria by name, OSPS by their ID."""
+    return data.get(f"{name}_status") or data.get(f"{osps_id(name)}_status") or "?"
+
+
 def unanswered(
     data: dict, criteria: dict[str, dict[str, str]], answers: dict | None = None
 ) -> list[dict]:
     rows = []
     for name, info in criteria.items():
-        current = data.get(f"{name}_status") or "?"
+        current = status(data, name)
         proposed = (answers or {}).get(name, {}).get("status")
         if current == "?" or (proposed and proposed != current):
             rows.append(
@@ -177,7 +190,7 @@ def links(
     pairs: list[tuple[str, str]] = []
     replaced: list[str] = []
     for name, answer in answers.items():
-        current = data.get(f"{name}_status") or "?"
+        current = status(data, name)
         if current == answer["status"] and not force:
             continue
         if current != "?" and current != answer["status"]:

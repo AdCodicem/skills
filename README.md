@@ -28,6 +28,7 @@ Third-party marketplaces do not auto-update by default. Turn it on under
 | --- | --- | --- | --- |
 | [repo](plugins/repo) | `/repo:init` | Claude Code, claude.ai | Scaffold or audit a GitHub repository in any language: CI, releases, dependency updates, security, documentation, infrastructure |
 | [dotnet](plugins/dotnet) | `/dotnet:csharp`, `/dotnet:runtime-libraries`, `/dotnet:aspnetcore`, `/dotnet:efcore`, `/dotnet:tooling`, `/dotnet:migrate` | Claude Code | Write, review, modernize and upgrade code with C# 14/15 and .NET 10/11 |
+| [security](plugins/security) | `/security:harden` | Claude Code, claude.ai | Audit and harden an application and its runtime against OWASP ASVS 5.0, the Top 10:2025, the API Security Top 10 and CIS benchmarks, with a .NET module |
 
 Versions and changelogs: see each plugin's `CHANGELOG.md` and the
 [releases](https://github.com/AdCodicem/skills/releases) (tags `<plugin>-v<version>`).

@@ -49,6 +49,12 @@ SKILLS = {
         r"csproj|\.props|global\.json|nuget|nu\d{4}|dotnet (?:run|test|build|tool|new|sln|package)|"
         r"slnx?|msbuild|xunit|mstest|nunit|testing\.platform|script|dnx|analy[sz]er",
     ),
+    "value-objects": (
+        "value objects and strongly typed ids with AdCodicem.ValueObjects, VO00xx diagnostics",
+        r"value\s?objects?|valueobject|objets? valeurs?|primitive obsession|"
+        r"strongly[\s-]typed\s?ids?|entityid|\bvo\d{4}\b|domain (?:type|primitive)|"
+        r"createdby|modifiedby|audit (?:field|column)",
+    ),
     "aspire": (
         "Aspire AppHost, ServiceDefaults, local databases, caches, identity, brokers, publish",
         r"aspire|apphost|service\s?defaults",
