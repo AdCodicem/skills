@@ -197,6 +197,6 @@ generators, test helpers) in `docfx.json`.
 - `EnablePackageValidation` on, with the baseline wired to the last release.
 - Packages pushed with trusted publishing, never with a stored API key:
   `detect.py` lists `nuget` in the publishing workflow's `trusted_publishing`
-  and no `NUGET_*` secret in any workflow's `registry_secrets`. A stored key is
+  and no `NUGET_*` secret in any workflow's `registry_logins`. A stored key is
   a **change** item: nuget.org caps new API keys at 30 days, so it breaks
   within a month of each rotation; migrate with the guide.

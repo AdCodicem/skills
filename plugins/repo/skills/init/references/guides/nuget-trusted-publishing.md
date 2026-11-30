@@ -8,7 +8,7 @@ they can do, on nuget.org and on GitHub, one step at a time. Use it:
 - when the user asks only for this ("set up trusted publishing for my NuGet
   package", "stop using our NuGet API key", "configure le trusted publishing
   NuGet");
-- when `scripts/detect.py` reports a workflow whose `registry_secrets` lists a
+- when `scripts/detect.py` reports a workflow whose `registry_logins` lists a
   `NUGET_*` secret: that workflow pushes with a long-lived API key, so propose
   the migration (section "Migrating from an API key").
 
@@ -154,7 +154,7 @@ For a repository that already publishes with a `NUGET_*` secret:
    - the API key on nuget.org (account menu, **API Keys**, **Delete**): the
      user does it. An expired key still shows there until deleted.
 4. Run `scripts/detect.py` again: no workflow lists a `NUGET_*` secret in
-   `registry_secrets`, and the publishing workflow lists `nuget` in
+   `registry_logins`, and the publishing workflow lists `nuget` in
    `trusted_publishing`.
 
 ## Optional: reserve the ID prefix

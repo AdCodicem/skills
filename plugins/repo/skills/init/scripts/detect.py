@@ -8,7 +8,7 @@ Prints JSON with:
   (library, application, cli, tooling, infrastructure);
 - `files`: every standard file of the fixed core, present or missing;
 - `workflows`: the workflow files and what they trigger on, with the risky
-  triggers flagged (`pull_request_target`), the long-lived registry secrets
+  triggers flagged (`pull_request_target`), the long-lived registry logins
   they read (`NUGET_API_KEY`, `NPM_TOKEN`, `PYPI_API_TOKEN`...) and the
   registries they already reach through trusted publishing (OIDC);
 - `release` and `dependencies`: the release tool and the dependency bots in place;
@@ -268,7 +268,7 @@ def workflow_triggers(text: str) -> list[str]:
 
 # Secrets that hold a long-lived registry credential: trusted publishing (OIDC)
 # replaces every one of them.
-REGISTRY_SECRET = re.compile(
+REGISTRY_LOGIN = re.compile(
     r"secrets\.((?:NUGET|NPM|NODE_AUTH|PYPI|TWINE)[A-Z0-9_]*)", re.IGNORECASE
 )
 TRUSTED_PUBLISHING = {
@@ -291,8 +291,8 @@ def detect_workflows(root: Path) -> list[dict]:
                 "unpinned_actions": len(
                     re.findall(r"uses:\s*['\"]?[\w.-]+/[\w./-]+@(?![0-9a-f]{40})", text)
                 ),
-                "registry_secrets": sorted(
-                    {name.upper() for name in REGISTRY_SECRET.findall(text)}
+                "registry_logins": sorted(
+                    {name.upper() for name in REGISTRY_LOGIN.findall(text)}
                 ),
                 "trusted_publishing": sorted(
                     registry

@@ -107,7 +107,7 @@ def test_standard_files_and_workflows(tmp_path):
     assert result["release"] == {"tools": ["semantic-release"]}
 
 
-def test_registry_secrets_and_trusted_publishing(tmp_path):
+def test_registry_logins_and_trusted_publishing(tmp_path):
     write(
         tmp_path / ".github/workflows/publish.yml",
         "on: push\njobs:\n  a:\n    steps:\n"
@@ -128,10 +128,10 @@ def test_registry_secrets_and_trusted_publishing(tmp_path):
     }
 
     publish = workflows[".github/workflows/publish.yml"]
-    assert publish["registry_secrets"] == ["NPM_TOKEN", "NUGET_API_KEY"]
+    assert publish["registry_logins"] == ["NPM_TOKEN", "NUGET_API_KEY"]
     assert publish["trusted_publishing"] == []
     release = workflows[".github/workflows/release.yml"]
-    assert release["registry_secrets"] == []
+    assert release["registry_logins"] == []
     assert release["trusted_publishing"] == ["nuget", "pypi"]
 
 
