@@ -63,7 +63,8 @@ jobs:
 
   # Read-only preview of production, so the reviewer reads the plan in this job's
   # summary before approving `production`. Uses the plan identity, whose federated
-  # credential for this job is repo:{{owner}}/{{repo}}:ref:refs/heads/main.
+  # credential for this job is repo:{{owner}}/{{repo}}:ref:refs/heads/main (or its
+  # immutable form repo:{{owner}}@<owner id>/{{repo}}@<repo id>:ref:refs/heads/main).
   production-plan:
     needs: staging
     if: >-

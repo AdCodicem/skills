@@ -101,6 +101,11 @@ variables and, with Cloudflare, its own `CLOUDFLARE_API_TOKEN` secret.
 | Plan | `repo:{{owner}}/{{repo}}:pull_request`, `repo:{{owner}}/{{repo}}:ref:refs/heads/main` | Reader on the resource groups; Storage Blob Data Contributor on the state container (a preview takes the stack lock); Key Vault Crypto User on the key |
 | Staging, production | `repo:{{owner}}/{{repo}}:environment:<name>` | Contributor on the environment's resource group; Storage Blob Data Contributor on the state container; Key Vault Crypto User on the key |
 
+Subjects are shown in the name-only form; a repository created, renamed or
+transferred since 2026-07-15 uses the immutable form
+`repo:{{owner}}@<owner id>/{{repo}}@<repo id>:...`
+([deploy/azure](../deploy/azure.md#sign-in)).
+
 ## Dependencies
 
 Pulumi's SDK and providers are ordinary NuGet, npm or PyPI packages: Renovate

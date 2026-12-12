@@ -92,6 +92,13 @@ own write permissions
 | Staging | `repo:{{owner}}/{{repo}}:environment:staging` | Contributor, Azure Deployment Stack Owner (deny settings); Role Based Access Control Administrator, constrained, only if the code assigns roles |
 | Production | `repo:{{owner}}/{{repo}}:environment:production` | Same as staging, on the production resource group |
 
+The subjects above are the name-only form. A repository created, renamed or
+transferred since 2026-07-15 (or opted in) signs its tokens with the
+**immutable subject** `repo:{{owner}}@<owner id>/{{repo}}@<repo id>:...`, which
+a name-only credential never matches: read the IDs with `gh api
+repos/{{owner}}/{{repo}} --jq '[.owner.id, .id]'`, keep them in the parameters
+file and build every subject from them ([deploy/azure](../deploy/azure.md#sign-in)).
+
 Use user-assigned managed identities (or app registrations) with **federated
 credentials**, never a client secret
 ([OIDC from GitHub](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect)).
@@ -116,13 +123,20 @@ Store `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` and
 
 ## Manual steps
 
-1. Create the resource groups (one per environment) and the identities (plan,
+1. Register the subscription's resource providers with the owner's account
+   (`az provider register --namespace Microsoft.Web --wait`, and so on for
+   each namespace the code deploys): the deploy identities, scoped to their
+   resource groups, cannot ([deploy/azure](../deploy/azure.md#resource-providers)).
+   Pick regions that admit the tenant: West Europe refuses new tenants, and a
+   static web app exists only in five regions
+   ([deploy/azure](../deploy/azure.md#regions-and-capacity)).
+2. Create the resource groups (one per environment) and the identities (plan,
    staging, production) with their federated credentials and roles above.
-2. Create the GitHub environments `staging` and `production` (deployment
+3. Create the GitHub environments `staging` and `production` (deployment
    branch `main`; a required reviewer on `production` where the plan allows
    it) and fill their variables. `scripts/github_settings.py` creates the
    environments.
-3. First deployment: run `deploy.yml` by dispatch on `staging`, check the
+4. First deployment: run `deploy.yml` by dispatch on `staging`, check the
    stack in the portal (Deployment stacks), then on `production`.
 
 ## Audit checklist
@@ -134,6 +148,8 @@ Store `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` and
 - Applies go through deployment stacks; production detaches rather than
   deletes.
 - No client secret anywhere; one federated identity per environment, scoped to
-  its resource group.
+  its resource group, its subjects in the format the repository's tokens carry.
+- No location hard-coded in `main.bicep`; a resource whose type has few regions
+  (a static web app) has its own location parameter.
 - The production plan never appears in a pull request comment of a public
   repository.
