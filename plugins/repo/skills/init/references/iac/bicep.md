@@ -4,6 +4,10 @@ Azure infrastructure in Bicep, applied as **deployment stacks**, planned with
 **what-if**, authenticated through **OIDC**. Read [choosing.md](choosing.md)
 first: the user chose Bicep with the recommendation in front of them.
 
+When the `azure` plugin is installed, load `/azure:bicep` before writing the
+templates or the first deployment: it holds the pre-deployment checklist, the
+per-service patterns and the catalog of deployment traps.
+
 Templates: `templates/iac/bicep/` (`bicepconfig.json`, `main.bicep`,
 `main.<environment>.bicepparam`, `ci-jobs.yml`, `deploy.yml`,
 `renovate-rules.json`). `{{infra-dir}}` is `infra` in an application
