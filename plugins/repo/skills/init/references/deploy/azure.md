@@ -5,6 +5,10 @@ user-assigned managed identity (or an Entra application) that trusts the
 repository's GitHub environments, and no stored credential. No publish profile,
 no client secret.
 
+Troubleshooting a failed deployment, or a service not covered here (DNS,
+Azure SQL, Key Vault, custom domains): `/azure:bicep`, when the `azure` plugin
+is installed.
+
 The shared model (staging on merge, production on approval, the hand-over from
 `release.yml`) is in [model.md](model.md).
 The Azure resources themselves come from the infrastructure module
