@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/AdCodicem/skills/compare/repo-v0.7.1...repo-v0.8.0) (2026-12-12)
+
+
+### Features
+
+* **azure:** add the azure plugin and its bicep skill ([#69](https://github.com/AdCodicem/skills/issues/69)) ([80f97db](https://github.com/AdCodicem/skills/commit/80f97db887727a24cab1fa3a4d8a802ee2c4e0e1))
+
+
+### Documentation
+
+* **repo:** update Azure knowledge of the init skill ([#67](https://github.com/AdCodicem/skills/issues/67)) ([69df544](https://github.com/AdCodicem/skills/commit/69df54415498409bd13449a19a2cee721e75eee4))
+
 ## [0.7.1](https://github.com/AdCodicem/skills/compare/repo-v0.7.0...repo-v0.7.1) (2026-11-30)
 
 
