@@ -9,5 +9,9 @@
   "homepage": "https://github.com/AdCodicem/skills/tree/main/plugins/azure",
   "repository": "https://github.com/AdCodicem/skills",
   "license": "MIT",
-  "keywords": ["azure", "bicep", "infrastructure"]
+  "keywords": [
+    "azure",
+    "bicep",
+    "infrastructure"
+  ]
 }
