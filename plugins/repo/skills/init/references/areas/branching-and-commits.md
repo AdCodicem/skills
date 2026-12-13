@@ -27,7 +27,7 @@ releasable.
   result for everyone, bots included); personal repositories cannot.
 - **Squash merges, with the pull request title and body as the commit**: the
   title must be a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/),
-  checked by `lint.yml`'s `pr-title` job, because it decides the next version
+  checked by the `pr-title` job of `pr-title.yml`, because it decides the next version
   ([release](release.md)). Commits inside a branch can be anything.
 - **Branches are deleted after merge**, and the "Update branch" button is on.
 - **Scopes**: free, but consistent; a monorepo uses the component's name

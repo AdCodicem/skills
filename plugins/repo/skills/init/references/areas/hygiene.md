@@ -23,9 +23,12 @@ the core files.
 - **Pre-commit hooks** with [pre-commit](https://pre-commit.com/) or its
   compatible drop-in [prek](https://github.com/j178/prek): file hygiene
   (case conflicts, Windows-illegal names, symlinks, merge markers, large files,
-  private keys, JSON, TOML and YAML syntax), gitleaks for secrets, and each
-  module's formatters. `pre-commit install` once per clone; CI runs every hook
-  on every file (`lint.yml`), so a contributor without the hook is caught.
+  private keys, JSON, TOML and YAML syntax), gitleaks for secrets, actionlint
+  and zizmor for the workflows, and each module's formatters.
+  `pre-commit install` once per clone (in a cloud session of Claude Code, the
+  repository's session hook does it, see [agents](agents.md#cloud-sessions));
+  CI runs every hook on every file (`lint.yml`), so a contributor without the
+  hook is caught, and a commit checks what CI checks.
 - **Pinned toolchain**: `global.json` (.NET), `.nvmrc` (Node.js),
   `.python-version` (Python), and the module's tool manifest. CI reads these
   files; nothing in a workflow repeats a version.

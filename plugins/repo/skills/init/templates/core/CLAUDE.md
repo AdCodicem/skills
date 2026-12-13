@@ -25,7 +25,11 @@ not do.}}
   in the `release` environment.
 - Workflows pin actions by full SHA and are locked in
   `.github/workflows/actions.lock`: after changing a `uses:`, run
-  `gh actions-lock`.
+  `gh actions-lock --no-narrow`, since without the flag it rewrites the SHA
+  pins into tags.
+- `pre-commit install` once per clone (a cloud session's
+  `.claude/hooks/session-start.sh` does it): a commit then runs the hooks
+  `lint.yml` runs, actionlint and zizmor included.
 - Everything is written in American English.
 - {{Project rules: invariants, conventions, things not to relitigate.}}
 

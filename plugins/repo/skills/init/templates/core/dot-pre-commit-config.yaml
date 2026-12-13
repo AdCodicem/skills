@@ -1,5 +1,7 @@
 # https://pre-commit.com (or https://github.com/j178/prek, a compatible drop-in).
-# Run once: `pre-commit install`. CI runs every hook on every file (lint.yml).
+# Run once per clone: `pre-commit install` (in a cloud session of Claude Code,
+# .claude/hooks/session-start.sh does it). CI runs every hook on every file
+# (lint.yml).
 # scripts/latest_versions.py --write moves each `rev` to its latest release.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -26,4 +28,17 @@ repos:
     rev: v8.30.1
     hooks:
       - id: gitleaks
+  # The workflows, checked by a commit as lint.yml checks them: actionlint
+  # (built from source, like gitleaks) and zizmor (configured by
+  # .github/zizmor.yml). zizmor runs its online audits when it finds a token
+  # (GH_TOKEN), as in lint.yml; ZIZMOR_OFFLINE=true turns them off where the
+  # token reaches only some repositories (a cloud session of Claude Code).
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
   # Ecosystem modules add their hooks below (formatters, linters).

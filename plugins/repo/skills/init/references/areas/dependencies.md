@@ -67,8 +67,10 @@ and its auto-merge is enabled by `GITHUB_TOKEN`, which no ruleset can exempt.
   request stays open, red, for a person to fix with `gh actions-lock`; keep the
   "Require lockfile" Actions policy off until Renovate's support is stable.
 - `*_VERSION` variables of workflows annotated `# renovate: datasource=...
-  depName=...` (actionlint, Semgrep, the lockfile extension) are kept current
-  by the preset's `customManagers:githubActionsVersions`.
+  depName=...` (pre-commit, Semgrep, the lockfile extension) are kept current
+  by the preset's `customManagers:githubActionsVersions`; the `rev` of every
+  pre-commit hook (gitleaks, actionlint, zizmor, the formatters) by the
+  preset's `:enablePreCommit`.
 
 ## Templates
 
