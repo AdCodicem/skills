@@ -63,6 +63,15 @@ user decides otherwise:
   `release.yml` or `deploy.yml` run `ci.yml` before publishing. Say what it
   costs: nothing checks `main` after a merge, so a pull request that was green
   against an older `main` can break it, which the next pull request shows.
+- A cache saved by a pull request serves only that pull request; every pull
+  request can restore `main`'s. So what is slow to build and changes rarely
+  is built on `main`: `lint.yml` also runs on a push to `main` that changes
+  `.pre-commit-config.yaml` or `lint.yml` (the `pr-title` job skipped there),
+  and saves the hooks under a key that names the runner image
+  (`pre-commit-ubuntu-slim-<hash>`): hooks built on another image would be
+  restored, found broken and rebuilt on every run, without ever being saved
+  again. On `ubuntu-slim`, pre-commit runs from the runner's Python
+  (`pipx run`), not `actions/setup-python`, which downloads one there.
 - Few jobs: the checks of one toolchain share a job after one install step,
   each check `if: ${{ !cancelled() && steps.install.outcome == 'success' }}`
   so that every check still reports; `gate` needs every job. In `lint.yml`,
