@@ -247,9 +247,9 @@ the same list as manual steps.
 Run what the repository can run locally, and report each item as passed,
 failed with its output, or skipped with the reason:
 
-- `actionlint` and `zizmor .github/workflows` (both are in the lint
-  workflow; run them locally when installed);
-- `pre-commit run --all-files` (or `prek run --all-files`);
+- `pre-commit run --all-files` (or `prek run --all-files`): the hygiene
+  hooks, gitleaks, actionlint, zizmor and the modules' formatters, as
+  `lint.yml` runs them;
 - the build, test and format commands of each ecosystem file;
 - `python3 scripts/latest_versions.py --root <repository>` exits 0;
 - no placeholder and no `dot-` file left:
@@ -292,7 +292,7 @@ Every repository gets these, at every tier, unless the GitHub plan forbids it
 | Release | Merging publishes nothing; stable releases on an approved dispatch, drafted, attested, then immutable; trusted publishing; 0.x until stable | [release](references/areas/release.md) |
 | Dependencies | Renovate for every ecosystem, actions included, merging non-majors itself; Dependabot alerts only; release age; `fix(deps)` only for what ships | [dependencies](references/areas/dependencies.md) |
 | Security | Security policy, private vulnerability reporting, secret scanning and push protection; CodeQL advanced setup with a required check, or Semgrep on private code without Code Security | [security](references/areas/security.md) |
-| Agents | A `CLAUDE.md` with the repository's rules | [agents](references/areas/agents.md) |
+| Agents | A `CLAUDE.md` with the repository's rules; a session hook that installs pre-commit's git hook in cloud sessions | [agents](references/areas/agents.md) |
 
 The profile and the tier add the optional components (community files,
 Scorecard, Codecov, documentation site, ADRs, previews, benchmarks): the

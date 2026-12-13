@@ -1,4 +1,5 @@
-# zizmor configuration (lint.yml runs zizmor on every pull request).
+# zizmor configuration, read by its pre-commit hook (a commit, and lint.yml on
+# every pull request).
 rules:
   # zizmor recommends GitHub's `$/` self-repository syntax (2026-07-30) over
   # `./.github/workflows/...`, but actionlint 1.7.12 rejects it. Re-enable this

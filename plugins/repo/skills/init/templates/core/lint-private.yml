@@ -1,0 +1,89 @@
+name: lint
+
+# lint.yml of a private repository that draws on an Actions minutes pool
+# (references/areas/ci.md): copied as .github/workflows/lint.yml in place of
+# the public one.
+#
+# The workflow lockfile and every pre-commit hook: the files' hygiene, gitleaks,
+# actionlint, zizmor and the modules' formatters, the same hooks a commit runs
+# locally. Kept apart from ci.yml for its push to main, and from pr-title.yml so
+# that editing a pull request's title or description reruns nothing here. A
+# merge waits for `lint` here, `pr-title` in pr-title.yml and `gate` in ci.yml:
+# renaming a job means updating the ruleset, where the plan has one, and
+# CLAUDE.md.
+#
+# Pull requests only: a merge to main is the squash of a pull request that ran
+# these checks. Except a push to main that changes the hooks or this file: it
+# builds the hooks once and saves them in main's cache, which every pull request
+# restores (a pull request's own cache serves only that pull request). One job,
+# on `ubuntu-slim` (one vCPU, a third of the price of ubuntu-latest), because
+# every job is billed by the started minute.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - .pre-commit-config.yaml
+      - .github/workflows/lint.yml
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The workflow lockfile, then every pre-commit hook, each check running even
+  # when the one before it failed.
+  lint:
+    name: lint
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      # renovate: datasource=github-releases depName=github/gh-actions-lock
+      ACTIONS_LOCK_VERSION: v0.5.1
+      # renovate: datasource=pypi depName=pre-commit
+      PRE_COMMIT_VERSION: 4.7.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Workflow lockfile is current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh extension install github/gh-actions-lock --pin "$ACTIONS_LOCK_VERSION"
+          gh actions-lock --verify
+
+      # Not pre-commit/action: it is a composite action that calls actions/cache
+      # by tag, which the "require actions pinned to a full-length commit SHA"
+      # policy refuses. The same steps, with every action pinned here. The hooks
+      # are built with the runner's own Python (no setup-python, which downloads
+      # one on ubuntu-slim), and the key names the runner image: hooks built on
+      # another image would be restored, found broken and rebuilt on every run.
+      - uses: actions/cache@v6
+        if: ${{ !cancelled() }}
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-ubuntu-slim-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: pre-commit
+        if: ${{ !cancelled() }}
+        env:
+          SKIP: zizmor
+        run: >-
+          pipx run --spec "pre-commit==${PRE_COMMIT_VERSION}"
+          pre-commit run --all-files --show-diff-on-failure --color=always
+      # zizmor apart, with the token its online audits need (a known-vulnerable
+      # action, an impostor commit, a pin whose comment names another version):
+      # the other hooks never see it.
+      - name: zizmor
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          pipx run --spec "pre-commit==${PRE_COMMIT_VERSION}"
+          pre-commit run zizmor --all-files --color=always

@@ -1,0 +1,43 @@
+name: pr-title
+
+# The title of a pull request becomes the squash commit on main, and the squash
+# commit decides the next version: it must be a Conventional Commit. A workflow
+# of its own because it must run again when the title is edited, and nothing
+# else must: editing a title or a description reruns this job alone. The
+# rulesets require `pr-title`: renaming the job means updating them.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    name: pr-title
+    # One JavaScript action and no checkout: the smallest runner is enough.
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            build
+            ci
+            chore
+            docs
+            refactor
+            revert
+            style
+            test
