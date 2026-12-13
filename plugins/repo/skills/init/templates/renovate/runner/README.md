@@ -8,9 +8,10 @@ a repository without one is left alone.
 Its logs are written as if they were public, whatever its visibility: GitHub
 can neither hide nor encrypt the logs of a public repository. Renovate logs at
 `warn`, so a run writes only what went wrong, never the list of the
-repositories it visits or of their branches. The full log, at debug level, is
-encrypted for the maintainer's [age](https://age-encryption.org) key and kept
-one day as the run's `renovate-log` artifact:
+repositories it visits or of their branches, and the workflow's `prune-logs`
+job deletes them after one day. The full log, at debug level, is encrypted for
+the maintainer's [age](https://age-encryption.org) key and kept seven days as
+the run's `renovate-log` artifact:
 
 ```bash
 gh run download <run id> --repo {{owner}}/renovate --name renovate-log
@@ -38,9 +39,10 @@ cache holds what it extracted from the private repositories.
    key (`age1…`, not `age1pq1…`): the workflow installs Ubuntu's age, which
    cannot encrypt to a post-quantum key, the default of `age-keygen` from 1.4.
    With age 1.4 or later: `age-keygen -pq=false -o renovate-log.key`.
-6. If this repository is public, set the Actions settings that calls for: logs
-   and artifacts kept one day; approval required for workflows from every
-   outside contributor's fork; secret scanning and push protection on.
+6. Set the Actions settings: logs and artifacts kept seven days (the most the
+   artifact needs; `prune-logs` shortens the logs to one); if this repository
+   is public, approval required for workflows from every outside contributor's
+   fork, and secret scanning and push protection on.
 7. Dispatch the workflow once and read its log, then download and decrypt its
    artifact.
 

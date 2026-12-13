@@ -72,8 +72,8 @@ jobs:
 
       # Encrypted for the maintainer's age key (the repository variable
       # RENOVATE_LOG_RECIPIENT, a classic `age1…` public key: Ubuntu's age
-      # cannot encrypt to a post-quantum one), then kept one day. Without the
-      # variable, the full log is deleted unread.
+      # cannot encrypt to a post-quantum one), then kept seven days. Without
+      # the variable, the full log is deleted unread.
       - name: Encrypt the full log
         id: full-log
         if: ${{ !cancelled() }}
@@ -97,5 +97,28 @@ jobs:
         with:
           name: renovate-log
           path: renovate.log.age
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
+
+  # The repository keeps logs and artifacts seven days, for the encrypted log;
+  # the public logs of this workflow's runs go after one. A job of its own, so
+  # the token that may delete logs never meets Renovate or the App's key.
+  prune-logs:
+    name: prune-logs
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the public logs older than a day
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          from=$(date -u -d '8 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          to=$(date -u -d '1 day ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh api "repos/$REPO/actions/workflows/renovate.yml/runs?status=completed&created=$from..$to&per_page=100" \
+            --jq '.workflow_runs[].id' |
+            while read -r id; do
+              gh api -X DELETE "repos/$REPO/actions/runs/$id/logs" --silent
+            done

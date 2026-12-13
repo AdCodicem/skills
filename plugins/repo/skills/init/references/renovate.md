@@ -81,7 +81,9 @@ the trade-off.
   whatever the visibility: Renovate logs at `warn`, which names a repository
   only when something went wrong there, and its full log, at debug level, is
   encrypted with [age](https://age-encryption.org) for the maintainer's key
-  and kept one day as the run's `renovate-log` artifact. The runner keeps no
+  and kept seven days as the run's `renovate-log` artifact, while the
+  workflow's `prune-logs` job deletes the public logs after one day (GitHub
+  has one retention setting for both). The runner keeps no
   cache between runs: pull requests from forks of a public repository can
   restore the default branch's caches, and Renovate's repository cache holds
   what it extracted from private repositories. Never dispatch it at `debug`
@@ -126,7 +128,7 @@ post-quantum). To read a run's log:
 (`--output`, not `>`: Windows PowerShell re-encodes a redirection).
 
 A public runner also needs these settings, which no file holds (Settings,
-Actions, General, and Advanced Security): logs and artifacts kept one day;
+Actions, General, and Advanced Security): logs and artifacts kept seven days;
 approval required for workflows from every outside contributor's fork; secret
 scanning and push protection on. To switch a private runner to public: pause
 `renovate.yml`, delete the logs of its past runs, which were written at
@@ -207,6 +209,7 @@ new tag (`#v2`).
 - The Dependency Dashboard issue exists and shows nothing stuck for more than
   two weeks.
 - The runner pins `renovate-version` and runs at least daily.
-- A public runner logs at `warn`, keeps its logs and artifacts one day, uses no
-  `actions/cache`, and requires approval for fork pull requests.
+- A public runner logs at `warn`, deletes its public logs after a day
+  (`prune-logs`), keeps the encrypted log seven days, uses no `actions/cache`,
+  and requires approval for fork pull requests.
 - `scripts/renovate_repos.py --owner {{owner}}` reports every file `ok`.
