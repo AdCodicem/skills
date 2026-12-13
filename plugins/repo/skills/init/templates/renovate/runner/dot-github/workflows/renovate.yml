@@ -7,11 +7,14 @@ on:
     - cron: "11 * * * *"
   workflow_dispatch:
     inputs:
+      # The logs may be public (a public repository's always are): at `info`,
+      # Renovate names every repository it visits, private ones included, and
+      # their branches. The full log goes to an encrypted artifact instead.
       log_level:
-        description: Renovate log level
+        description: Renovate log level (the logs may be public)
         type: choice
-        options: [info, debug]
-        default: info
+        options: [warn, info]
+        default: warn
 
 permissions: {}
 
@@ -30,6 +33,9 @@ jobs:
     env:
       # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
       RENOVATE_VERSION: 44.263.4
+      # The full log, at debug level, written beside the public one (Renovate
+      # reads RENOVATE_LOG_FILE in its container, where /tmp is the runner's).
+      LOG_FILE: /tmp/renovate/renovate.log
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,4 +66,59 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           renovate-version: ${{ env.RENOVATE_VERSION }}
         env:
-          LOG_LEVEL: ${{ inputs.log_level || 'info' }}
+          LOG_LEVEL: ${{ inputs.log_level || 'warn' }}
+          RENOVATE_LOG_FILE: ${{ env.LOG_FILE }}
+          RENOVATE_LOG_FILE_LEVEL: debug
+
+      # Encrypted for the maintainer's age key (the repository variable
+      # RENOVATE_LOG_RECIPIENT, a classic `age1…` public key: Ubuntu's age
+      # cannot encrypt to a post-quantum one), then kept seven days. Without
+      # the variable, the full log is deleted unread.
+      - name: Encrypt the full log
+        id: full-log
+        if: ${{ !cancelled() }}
+        env:
+          RECIPIENT: ${{ vars.RENOVATE_LOG_RECIPIENT }}
+        run: |
+          if [ -z "$RECIPIENT" ] || ! sudo test -s "$LOG_FILE"; then
+            echo "No recipient or no log: nothing to upload."
+            sudo rm -f "$LOG_FILE"
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends age > /dev/null
+          sudo cat "$LOG_FILE" | age --encrypt --recipient "$RECIPIENT" --output renovate.log.age
+          sudo rm -f "$LOG_FILE"
+          echo "encrypted=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the encrypted log
+        if: ${{ !cancelled() && steps.full-log.outputs.encrypted == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: renovate-log
+          path: renovate.log.age
+          retention-days: 7
+          if-no-files-found: error
+
+  # The repository keeps logs and artifacts seven days, for the encrypted log;
+  # the public logs of this workflow's runs go after one. A job of its own, so
+  # the token that may delete logs never meets Renovate or the App's key.
+  prune-logs:
+    name: prune-logs
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the public logs older than a day
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          from=$(date -u -d '8 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          to=$(date -u -d '1 day ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh api "repos/$REPO/actions/workflows/renovate.yml/runs?status=completed&created=$from..$to&per_page=100" \
+            --jq '.workflow_runs[].id' |
+            while read -r id; do
+              gh api -X DELETE "repos/$REPO/actions/runs/$id/logs" --silent
+            done
