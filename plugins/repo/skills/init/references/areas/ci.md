@@ -86,10 +86,14 @@ user decides otherwise:
   container, a third of the price of `ubuntu-latest`, with git, jq, curl,
   Python, Node.js, `gh` and the Azure CLI preinstalled. Builds and tests of an
   application, and anything using Testcontainers, stay on `ubuntu-latest`.
-  actionlint knows the label from 1.7.12. A job's duration is not its cost:
-  on one vCPU a Node.js workspace's install, lint and tests took 188 seconds
-  against 82 on `ubuntu-latest`: four billed minutes against two, so a third
-  cheaper, not three times; measure before promising more.
+  actionlint knows the label from 1.7.12. Measure before moving a job, and
+  measure its run without a cache too: a pull request's first run starts from
+  nothing, and so does every run after a lock file change, Renovate's
+  included. On one vCPU a Node.js workspace's install, format, lint, type
+  check and tests took 188 seconds with its caches (82 on `ubuntu-latest`),
+  but 823 without them: fourteen billed minutes, a minute short of the limit
+  that kills the job. A job whose run without a cache comes near 15 minutes
+  stays on `ubuntu-latest`.
 - Scheduled workflows run no more often than their purpose needs (stale issues
   weekly).
 - Renovate opens and updates the repository's pull requests once a week, each
