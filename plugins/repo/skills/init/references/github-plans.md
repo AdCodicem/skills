@@ -63,6 +63,12 @@ the token can see it, the plan. Then:
   Edition runs in `ci.yml` instead ([security](areas/security.md)).
 - **Private, Enterprise Cloud**: everything, as for public repositories, except
   private vulnerability reporting.
+- **Actions minutes on private repositories** (Free, Pro, Team): jobs draw on a
+  monthly pool, billed by the started minute per job (`ubuntu-slim` costs a
+  third of `ubuntu-latest`); once it is empty, jobs are refused ("spending
+  limit needs to be increased") until a budget allows overage. Shape CI for it
+  ([ci](areas/ci.md#private-repositories-the-minutes-pool)) and offer to run
+  the Renovate runner public ([renovate](renovate.md#2-the-runner-ownerrenovate)).
 - **Codecov on private**: free for one user; for a team, ask, or keep coverage
   in the job summary only.
 - **Vercel for a company project**: say that Hobby forbids it.

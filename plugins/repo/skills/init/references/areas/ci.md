@@ -1,8 +1,9 @@
 # CI
 
 One workflow, `ci.yml`, runs every job on every pull request and on every push
-to `main`, and ends with a **`gate`** job that fails unless every other job
-succeeded. The ruleset on `main` requires `gate` and nothing else, so adding a
+to `main` (on a private repository, pull requests only: see
+[Private repositories](#private-repositories-the-minutes-pool)), and ends with
+a **`gate`** job that fails unless every other job succeeded. The ruleset on `main` requires `gate` and nothing else, so adding a
 job never means editing the ruleset, and renaming one never leaves pull
 requests waiting for a check that no longer reports.
 
@@ -41,6 +42,56 @@ A fragment's jobs follow these rules, which the skeleton's own jobs show:
 - No secret: pull requests from forks run the same jobs with a read-only token.
 - Coverage, when the profile and tier ask for it, goes to Codecov with
   `use_oidc: true` (no stored token) and to the job summary.
+
+## Private repositories: the minutes pool
+
+A private repository draws its jobs from the account's monthly pool (GitHub
+Free: 12 USD, about 2,000 minutes on `ubuntu-latest`,
+[github-plans](../github-plans.md)), and each job is billed by the started
+minute: a check of ten seconds costs a whole minute. On one Free account in
+December 2026, half the billed minutes were that rounding, the pool ran out in
+under two weeks, and from then on every job of every private repository was
+refused, deployments included, until the user set a budget. Public
+repositories run for free and keep the rules above.
+
+On a private repository of a plan with a pool (Free, Pro, Team), unless the
+user decides otherwise:
+
+- `ci.yml` and `lint.yml` run on `pull_request` (`ci.yml` also on
+  `workflow_dispatch` and `workflow_call`), never on a push to `main`: the
+  squash of a green pull request would be checked again for nothing, and
+  `release.yml` or `deploy.yml` run `ci.yml` before publishing. Say what it
+  costs: nothing checks `main` after a merge, so a pull request that was green
+  against an older `main` can break it, which the next pull request shows.
+- Few jobs: the checks of one toolchain share a job after one install step,
+  each check `if: ${{ !cancelled() && steps.install.outcome == 'success' }}`
+  so that every check still reports; `gate` needs every job. In `lint.yml`,
+  `workflows` and `pre-commit` become one `lint` job, each step
+  `if: ${{ !cancelled() }}`, and `pr-title` stays alone; a ruleset, where the
+  plan has one, requires `lint` instead of the two.
+- `runs-on: ubuntu-slim` for every job that needs neither Docker, nor more
+  than one CPU, nor more than 15 minutes: one vCPU and 5 GB in an unprivileged
+  container, a third of the price of `ubuntu-latest`, with git, jq, curl,
+  Python, Node.js, `gh` and the Azure CLI preinstalled. Builds and tests of an
+  application, and anything using Testcontainers, stay on `ubuntu-latest`.
+  actionlint knows the label from 1.7.12; `zizmorcore/zizmor-action` installs
+  zizmor without Docker from v0.9.2.
+- Scheduled workflows run no more often than their purpose needs (stale issues
+  weekly).
+- Renovate opens and updates the repository's pull requests once a week, each
+  one otherwise running the whole CI again on every rebase: a first package
+  rule in its `renovate.json`, `{"description": "<why>", "matchPackageNames":
+  ["*"], "schedule": ["before 6am on monday"]}`. Security fixes ignore the
+  schedule ([dependencies](dependencies.md)).
+- The rule is written in the repository's `CLAUDE.md` (and in an ADR where the
+  repository keeps them), so that an agent does not add a job on `push` or on
+  `ubuntu-latest` by habit.
+- Tell the user to set an Actions budget of a few dollars (Settings, Billing,
+  Budgets), so that a busy month does not stop deployments.
+
+The Renovate runner of the account runs Renovate over every repository and
+draws on the same pool when it is private: see
+[renovate](../renovate.md#2-the-runner-ownerrenovate) for running it public.
 
 ## Workflow security
 
@@ -144,3 +195,6 @@ Sources: [workflow dependency lockfiles](https://docs.github.com/en/actions/conc
 - `persist-credentials: false` on every checkout that does not push.
 - No secret used in a job that runs on pull requests from forks.
 - Toolchains read from the repository's pin files.
+- On a private repository with a minutes pool: no `push` trigger on `ci.yml`
+  or `lint.yml`, one job per toolchain, `ubuntu-slim` wherever Docker, a
+  second CPU and 15 minutes are not needed, Renovate on a weekly schedule.

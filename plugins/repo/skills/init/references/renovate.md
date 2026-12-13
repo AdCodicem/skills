@@ -69,13 +69,35 @@ with tags when a change could surprise repositories
 
 ### 2. The runner: `{{owner}}/renovate`
 
-A private repository from `templates/renovate/runner/`:
+A repository from `templates/renovate/runner/`, private or public: ask, with
+the trade-off.
+
+- **Private**: its logs stay private, but each run costs about ten minutes of
+  the account's Actions pool (a few hundred minutes a month on GitHub Free,
+  [github-plans](github-plans.md)).
+- **Public** (recommended when the account's private repositories draw on a
+  pool): its runs cost nothing, but its logs are public, and GitHub can
+  neither hide nor encrypt them. The template is written for that case
+  whatever the visibility: Renovate logs at `warn`, which names a repository
+  only when something went wrong there, and its full log, at debug level, is
+  encrypted with [age](https://age-encryption.org) for the maintainer's key
+  and kept one day as the run's `renovate-log` artifact. The runner keeps no
+  cache between runs: pull requests from forks of a public repository can
+  restore the default branch's caches, and Renovate's repository cache holds
+  what it extracted from private repositories. Never dispatch it at `debug`
+  once public.
+
+Its files:
 
 - `.github/workflows/renovate.yml`: hourly and on dispatch; mints a token from
   the Renovate App (`actions/create-github-app-token`), limited to the App's
   own permissions, and runs `renovatebot/github-action` with a pinned
   `renovate-version`. GitHub may delay or skip scheduled runs under load:
-  expect a few runs a day rather than 24.
+  expect a few runs a day rather than 24. Renovate also writes its debug log
+  to a file (`RENOVATE_LOG_FILE`), which the next step encrypts for the
+  repository variable `RENOVATE_LOG_RECIPIENT` (an age public key) with
+  Ubuntu's `age` package, then deletes; without the variable, nothing is
+  uploaded.
 - `.github/workflows/ci.yml` (and `.github/zizmor.yml`): the checks Renovate
   waits for before it merges its own updates of the runner. It never
   automerges a branch without passing checks, and its `renovate/stability-days`
@@ -91,6 +113,27 @@ A private repository from `templates/renovate/runner/`:
   `RENOVATE_APP_PRIVATE_KEY` (secret); the workflow's job runs in it.
 - Its own `renovate.json` extends the preset, which keeps its actions and
   `RENOVATE_VERSION` (through `customManagers:githubActionsVersions`) current.
+
+The age key pair is the user's, created on their machine outside every
+repository; only its public key, `age1…`, goes into `RENOVATE_LOG_RECIPIENT`.
+It must be a classic key: Ubuntu's age (1.2.1 on `ubuntu-latest` in December
+2026) cannot encrypt to a post-quantum key (`age1pq1…`), which `age-keygen`
+makes by default from 1.4, so the user runs `age-keygen -pq=false -o
+renovate-log.key` there (age then warns at each decryption that the key is not
+post-quantum). To read a run's log:
+`gh run download <run id> --repo {{owner}}/renovate --name renovate-log`, then
+`age --decrypt --identity <key file> --output renovate.log renovate.log.age`
+(`--output`, not `>`: Windows PowerShell re-encodes a redirection).
+
+A public runner also needs these settings, which no file holds (Settings,
+Actions, General, and Advanced Security): logs and artifacts kept one day;
+approval required for workflows from every outside contributor's fork; secret
+scanning and push protection on. To switch a private runner to public: pause
+`renovate.yml`, delete the logs of its past runs, which were written at
+`info` (`gh api -X DELETE repos/{{owner}}/renovate/actions/runs/<id>/logs`
+for each run), check its history for secrets (`gitleaks git`), set the
+settings, switch, then re-enable and dispatch once: the public log shows only
+warnings, and the artifact decrypts.
 
 ### 3. The Renovate GitHub App
 
@@ -164,4 +207,6 @@ new tag (`#v2`).
 - The Dependency Dashboard issue exists and shows nothing stuck for more than
   two weeks.
 - The runner pins `renovate-version` and runs at least daily.
+- A public runner logs at `warn`, keeps its logs and artifacts one day, uses no
+  `actions/cache`, and requires approval for fork pull requests.
 - `scripts/renovate_repos.py --owner {{owner}}` reports every file `ok`.
