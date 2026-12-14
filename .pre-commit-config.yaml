@@ -36,7 +36,7 @@ repos:
       - id: gitleaks
   # Same version as requirements-dev.txt, so the hook and CI agree.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       - id: ruff-check
       - id: ruff-format
