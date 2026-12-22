@@ -58,8 +58,9 @@ updates need none, and no workflow approves anything
 | Container image scan blocks critical and high vulnerabilities (`fail-build: true`), when the repository builds an image ([ghcr](deploy/ghcr.md)); at the minimal tier the scan still runs and reports, with `fail-build: false` | | ✓ | ✓ |
 | Stale issues and pull requests workflow | | ✓ | ✓ |
 | `docs/adr/` with the first record | | ✓ | ✓ |
+| Diátaxis for every documentation page ([docs](areas/docs.md)) | ✓ | ✓ | ✓ |
 | Project management: roadmap mirrored to milestones, labels and issue dependencies ([project-management](project-management.md)) | | asked | asked |
-| Documentation site (Docusaurus, versioned, Diátaxis, generated API reference) | | | ✓ |
+| Documentation site (Docusaurus, versioned, generated API reference) | | | ✓ |
 | `ARCHITECTURE.md`, nested `CLAUDE.md` files next to the code | | | ✓ |
 | Weekly previews, published only when a package input changed | | | ✓ |
 | API compatibility check against the last release | | | ✓ |

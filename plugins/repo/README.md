@@ -35,13 +35,14 @@ and audits an existing repository; it always proposes a plan before writing.
 | Type | Name | Surfaces | Description |
 | --- | --- | --- | --- |
 | Skill | `/repo:init` | Claude Code, claude.ai | Scaffold or audit a repository: detection, plan, files, settings, verification |
+| Skill | `/repo:docs` | Claude Code, claude.ai | Write, audit and restructure documentation with [Diátaxis](https://diataxis.fr/): one type per page (tutorial, how-to guide, reference, explanation), moves with redirects, sections of a site |
 | Skill | `/repo:compliance` | Claude Code | Audit a repository against its security and OpenSSF claims (documents, CI, settings, badge answers) and fix the drift |
 | Hook | `UserPromptSubmit` | Claude Code, Cowork | For repository setup and audit requests (CI, releases, Renovate, rulesets, infrastructure as code), reminds Claude to load `/repo:init`, even for a request about one part |
 
-On claude.ai the skill is named `repo-init`: download `repo-init.zip` from the
-latest [`repo-v*` release](https://github.com/AdCodicem/skills/releases?q=repo-v&expanded=true)
-and upload it under Customize > Skills. Without a shell, the skill inspects the
-files you share and gives the settings as manual steps.
+On claude.ai the skills are named `repo-init` and `repo-docs`: download
+`repo-init.zip` or `repo-docs.zip` from the latest [`repo-v*` release](https://github.com/AdCodicem/skills/releases?q=repo-v&expanded=true)
+and upload it under Customize > Skills. Without a shell, the skills inspect the
+files you share, and `repo-init` gives the settings as manual steps.
 
 ## Usage
 
@@ -49,8 +50,10 @@ files you share and gives the settings as manual steps.
 - "New TypeScript library repository, published to npm"
 - "Audit this repository against my standards" / "Mets ce repo à niveau"
 - "Set up the infrastructure and the deployment of this API on Azure"
+- "Write a tutorial for this library" / "Écris un guide pour déployer"
+- "Audit our docs" / "Réorganise la documentation"
 
-What happens:
+What happens with `/repo:init`:
 
 1. `scripts/detect.py` describes the repository (JSON).
 2. The skill asks only what detection did not settle: profile, tier, project
@@ -65,9 +68,15 @@ What happens:
 7. Verification, and the list of manual steps (GitHub Apps, trusted
    publishers, cloud identities).
 
+What happens with `/repo:docs`: `scripts/docs_audit.py` lists the pages, the type
+their folder gives them and hints of mixed types; the skill reads the pages and
+judges. An audit writes nothing; a restructuring starts once you agree to the
+table of moves. README, CONTRIBUTING and the other repository files keep their
+place.
+
 ## Requirements
 
-- Python 3.11 or later, standard library only, for the three scripts and the
+- Python 3.11 or later, standard library only, for the scripts and the
   hook. On Windows, `python3` may be the Microsoft Store stub: the hook command
   tries `python3`, `python` then `py` through `sh` (Git Bash); without Git Bash
   it does nothing and the skill relies on its description alone.

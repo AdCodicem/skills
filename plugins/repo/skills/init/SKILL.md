@@ -24,6 +24,7 @@ This skill owns the **repository**: what wraps the code, not the code.
 | Owner | Owns |
 | --- | --- |
 | **This skill** | Repository files and settings: hygiene, governance, rulesets, CI, release, dependency updates, code scanning, infrastructure as code, deployment workflows, image publishing and scanning, trusted publishing. For .NET: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `nuget.config`, analyzers and `.editorconfig` rules, NuGet trusted publishing |
+| `/repo:docs` | The documentation's content: writing, auditing and organizing pages with Diátaxis. This skill installs the site and creates the repository files |
 | `/dotnet:solution` (dotnet plugin) | The .NET solution: project layout, architecture, application code, test projects, Aspire AppHost and ServiceDefaults, local Docker and compose files |
 | `/security:harden` (security plugin) | Application and runtime hardening: code, configuration, authentication, secrets in the application, HTTP headers, containers at runtime, deployments, logs, threat model. It verifies this skill's security items and never reimplements them |
 
@@ -34,6 +35,8 @@ This skill owns the **repository**: what wraps the code, not the code.
   ([dotnet](references/ecosystems/dotnet.md)).
 - When `/dotnet:solution` asks for a repository file (a central package
   version, a CI job), this skill writes it.
+- A request to write, review or reorganize documentation goes to `/repo:docs`
+  ([documentation](references/areas/docs.md)).
 - Application hardening goes to `/security:harden`
   ([security](references/areas/security.md)).
 

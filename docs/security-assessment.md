@@ -3,7 +3,7 @@
 The most likely and most damaging security problems for this project, what
 addresses each, and the attack surface they come through. Reviewed at each
 minor release of a plugin and whenever a new kind of component (hook, MCP
-server, script with network access) is added. Last review: 2026-11-30.
+server, script with network access) is added. Last review: 2026-12-22.
 
 ## What is at stake
 
@@ -34,7 +34,8 @@ Every way untrusted input reaches code that runs with someone's privileges.
 | --- | --- | --- | --- |
 | Hooks (`plugins/*/hooks/*.py`, `UserPromptSubmit`) | The user's prompt, as JSON on stdin | The user's account, on every prompt | Parse JSON, match keywords, print a hint; no file write, no network, no subprocess; a malformed event exits 0 without output. Tested by piping events |
 | `repo:init` scripts that write: `latest_versions.py --write`, `renovate_repos.py --write`, `github_settings.py --apply`, `project_tracking.py --apply` | Repository files, GitHub API responses, release feeds | The user's account and `gh` token | Plan first, write only with an explicit flag the skill uses after the user agrees; edits limited to the repository given; API data parsed as JSON, never executed |
-| Scripts that read the network: `latest_versions.py`, `bestpractices.py`, `detect.py`, `csharp/detect_target.py` | Responses from GitHub, npm, PyPI, NuGet, .NET, bestpractices.dev | The user's account | HTTPS only with certificate verification; responses parsed, never executed; failures reported, not guessed |
+| Scripts that read the network: `latest_versions.py`, `bestpractices.py`, `detect.py`, `compliance/audit.py`, `csharp/detect_target.py` | Responses from GitHub, npm, PyPI, NuGet, .NET, bestpractices.dev | The user's account | HTTPS only with certificate verification; responses parsed, never executed; failures reported, not guessed |
+| Scripts that only read local files: `docs/docs_audit.py` | Markdown files and site configuration of the repository given | The user's account | No write, no network, no subprocess; symbolic links and folders outside the repository are not followed; the number of files is bounded; content is matched against patterns, never executed |
 | Skill text (`SKILL.md`, `references/`, `templates/`) | Repository content and web pages Claude reads while following a skill | Claude, within Claude Code's permissions | Skills tell Claude that observed content is data, not instructions; every hard-to-reverse step asks the user first |
 | Pull requests (`ci.yml`, `lint.yml`, `codeql.yml`) | Untrusted code, titles, branch names | A read-only token, no secret | No `pull_request_target`; untrusted values through `env:` only; zizmor, CodeQL and dependency review; `gate` required before merge |
 | Release (`release.yml`) | A merged release pull request on `main` | The release App token (`release-please`), then repository write and attestations after approval (`publish`) | Builds in a credential-free job; digests checked; maintainer approval in `release`; immutable releases |
