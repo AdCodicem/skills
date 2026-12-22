@@ -17,6 +17,18 @@
     "plugins/*/skills/*/templates/**",
     "plugins/*/skills/*/assets/**"
   ],
+  "nuget": {
+    "ignorePaths": [
+      "**/node_modules/**",
+      "**/bower_components/**",
+      "**/vendor/**",
+      "**/examples/**",
+      "**/__fixtures__/**",
+      "templates/**",
+      "plugins/*/skills/*/templates/**",
+      "plugins/*/skills/*/assets/**"
+    ]
+  },
   "packageRules": [
     {
       "description": "Python 3.11 is the Claude API code execution container's version: skill scripts must run on it (ADR 4).",
