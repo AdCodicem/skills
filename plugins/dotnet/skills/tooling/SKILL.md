@@ -23,7 +23,8 @@ NuGet defaults. .NET SDK 10 is the LTS line; SDK 11 (11.0.100) shipped with
    roll-forward and test runner, every project's frameworks, CPM and audit
    settings, and test frameworks. Add `--evaluate` to get MSBuild's real values
    (`dotnet msbuild -getProperty`) when properties come from imports, conditions
-   or custom TFM aliases.
+   or custom TFM aliases; only on a repository the user trusts, since MSBuild
+   evaluates its build files.
 2. **Check what the installed CLI supports** instead of guessing options:
    `dotnet <command> --cli-schema` prints the exact arguments and options as JSON
    (SDK 10+).
