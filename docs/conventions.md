@@ -155,8 +155,8 @@ Source: [plugin platform support](https://claude.com/docs/plugins/platform-suppo
 
 - [Conventional Commits](https://www.conventionalcommits.org), scoped with the
   plugin name: `feat(dotnet): add format skill`. release-please uses them to
-  version each plugin: `fix` is a patch, `feat` a minor, `feat!` or
-  `BREAKING CHANGE:` a major.
+  version each plugin: `fix` is a patch, `feat` a minor; `feat!` or
+  `BREAKING CHANGE:` is a minor while the plugin is 0.x, a major afterwards.
 - Pull requests are squash-merged; CI checks that the PR title is a
   Conventional Commit.
 - Everything in American English (en-US spelling).

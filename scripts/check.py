@@ -1,4 +1,4 @@
-"""Run every local check the CI runs, in the same order.
+"""Run the main CI checks locally, in the same order.
 
 1. `claude plugin validate --strict` on the marketplace, each plugin and example
 2. Repository conventions (lint_skills.py)
@@ -7,7 +7,9 @@
 5. Packaging dry run
 6. Markdown lint (only when `npx` is available)
 
-Steps whose tool is missing are reported as skipped, not failed.
+Steps whose tool is missing are reported as skipped, not failed. CI also runs
+the pre-commit hooks, actionlint, zizmor, CodeQL, the dependency review and the
+sign-off check.
 
 Usage: python scripts/check.py
 """

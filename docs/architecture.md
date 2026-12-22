@@ -35,8 +35,8 @@ The reasons behind the shape are in the [decision records](adr).
 - **Skill scripts**: command-line programs (`python3 scripts/<name>.py
   --help`), documented in their skill. Some call `gh` (GitHub's CLI, with the
   user's own authentication) or public HTTPS endpoints to read release data,
-  others only read the repository's files (`docs_audit.py`); none sends user
-  data elsewhere.
+  `detect_target.py` runs the .NET CLI, others only read the repository's files;
+  none sends user data elsewhere.
 - **Claude API skills endpoint** (`/v1/skills`): written to only by
   `scripts/upload_skills.py` in the release workflow.
 
