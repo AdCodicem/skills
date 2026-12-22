@@ -7,7 +7,18 @@ are enforced by `scripts/lint_skills.py`. Claude Code's own rules are checked by
 ## Repository layout
 
 ```text
-.claude-plugin/marketplace.json
+.claude-plugin/marketplace.json    # the catalog ("adcodicem")
+plugins/<plugin>/                  # published plugins
+examples/hello-world/              # reference plugin, tested in CI, not published
+templates/                         # scaffolding used by the new_*.py scripts
+scripts/                           # tooling: linting, packaging, API upload, checks
+.claude/skills/                    # authoring skills, for work in this repository
+docs/                              # conventions, testing, releasing, decision records
+```
+
+A plugin:
+
+```text
 plugins/<plugin>/
 ├── .claude-plugin/plugin.json     # manifest (the only file in .claude-plugin/)
 ├── README.md                      # required (lint)
@@ -153,10 +164,6 @@ Source: [plugin platform support](https://claude.com/docs/plugins/platform-suppo
 
 ## Commits and pull requests
 
-- [Conventional Commits](https://www.conventionalcommits.org), scoped with the
-  plugin name: `feat(dotnet): add format skill`. release-please uses them to
-  version each plugin: `fix` is a patch, `feat` a minor; `feat!` or
-  `BREAKING CHANGE:` is a minor while the plugin is 0.x, a major afterwards.
-- Pull requests are squash-merged; CI checks that the PR title is a
-  Conventional Commit.
-- Everything in American English (en-US spelling).
+Titles, types and the versions they release, sign-off:
+[CONTRIBUTING](../CONTRIBUTING.md#pull-request-titles-conventional-commits).
+Everything is in American English (en-US spelling).
