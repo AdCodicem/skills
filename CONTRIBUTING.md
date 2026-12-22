@@ -42,10 +42,39 @@ python -m pytest -q                # tests
 claude --plugin-dir plugins/<plugin>   # try a plugin without installing it
 ```
 
-Read [docs/conventions.md](docs/conventions.md) before adding or changing a
-plugin or a skill, and create them with `python scripts/new_plugin.py` and
-`python scripts/new_skill.py` so registration stays consistent. Skill and hook
-scripts use the Python standard library only.
+With Claude Code, `/validate` runs the checks and fixes what fails, and
+`/run-evals` runs the evals.
+
+## Add a plugin or a skill
+
+With Claude Code, `/new-plugin` and `/new-skill` follow these steps for you.
+The rules are in [docs/conventions.md](docs/conventions.md).
+
+1. Choose the plugin. Plugins are thematic: add a skill to an existing one
+   when it fits, and create a plugin only for a new domain:
+
+   ```bash
+   python scripts/new_plugin.py <plugin> --description "<sentence>" --category development --tag <tag>
+   ```
+
+   It creates `plugins/<plugin>/` and registers it in `marketplace.json` and
+   `release-please-config.json`.
+2. Create the skill. The description says what the skill does and when to use
+   it, with the words users type:
+
+   ```bash
+   python scripts/new_skill.py <plugin> <skill> --description "<description>" --surfaces claude-code,claude-ai
+   ```
+
+3. Replace every `TODO` in the generated `SKILL.md` and `README.md`. Scripts go
+   in the skill's `scripts/`, with the Python standard library only, and their
+   tests in the plugin's `tests/`. For agents, hooks and MCP servers, copy from
+   `examples/hello-world/`.
+4. Add one eval case that must trigger the skill and one that must not
+   ([testing](docs/testing.md#evals)).
+5. Add the skill to the components table of the plugin's README, and to the
+   plugins table of the [main README](README.md).
+6. Run the checks above, then try it: `claude --plugin-dir plugins/<plugin>`.
 
 ## Pull request titles: Conventional Commits
 
