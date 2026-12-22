@@ -61,7 +61,7 @@ How they behave:
 - **Target first**: `skills/csharp/scripts/detect_target.py` reports each
   project's target frameworks, effective C# version, preview opt-ins, SDK pin,
   and ASP.NET Core, EF Core and test stacks (`--evaluate` asks MSBuild for the
-  exact values). Features newer than the target are proposed as an upgrade,
+  exact values: only on a repository you trust). Features newer than the target are proposed as an upgrade,
   never used silently.
 - **Minimal diffs**: modern constructs go in the code Claude writes; for
   surrounding code it only points out opportunities, unless you ask for a

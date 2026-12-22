@@ -38,7 +38,9 @@ jobs:
           persist-credentials: false
 
       # AZURE_CLIENT_ID is a variable of the `staging` environment; its federated
-      # credential's subject is repo:{{owner}}/{{repo}}:environment:staging.
+      # credential's subject is repo:{{owner}}/{{repo}}:environment:staging, or
+      # repo:{{owner}}@<owner id>/{{repo}}@<repo id>:environment:staging when the
+      # repository uses immutable OIDC subjects (default since 2026-07-15).
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}

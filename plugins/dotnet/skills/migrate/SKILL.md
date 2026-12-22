@@ -15,7 +15,8 @@ details.
 ## 1. Inventory
 
 1. Run the detection script on the solution root (use `python` if `python3` is
-   missing), with `--evaluate` when the SDK is installed:
+   missing), with `--evaluate` when the SDK is installed and the user trusts the
+   repository (MSBuild evaluates its build files):
 
    ```bash
    python3 "${CLAUDE_PLUGIN_ROOT}/skills/csharp/scripts/detect_target.py" <path> --evaluate

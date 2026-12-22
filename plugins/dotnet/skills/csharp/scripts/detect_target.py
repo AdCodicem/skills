@@ -9,20 +9,28 @@ test stack and its versions. Properties come from the project file, the nearest
 Directory.Build.props/.targets and Directory.Packages.props. MSBuild conditions are
 not evaluated: a value set under a condition is reported with a "conditional" flag.
 --evaluate asks MSBuild for the real values (`dotnet msbuild -getProperty`, one call
-per project and target framework): slower, but authoritative.
+per project and target framework): slower, but authoritative. MSBuild then evaluates
+the project's own build files: use it only on a repository you trust.
 
-Python 3.11 standard library only. Never modifies anything.
+`dotnet` never runs inside the analyzed repository: it starts in a temporary folder
+that only repeats the SDK version asked for. An SDK that the repository brings itself
+(`sdk.paths` in global.json) is reported, not run.
+
+Python 3.11 standard library only. Never modifies the repository.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
-import shutil
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -289,14 +297,46 @@ def read_global_json(start: Path) -> tuple[Path | None, dict[str, object]]:
     return path, data if isinstance(data, dict) else {}
 
 
-def probe_sdk(cwd: Path) -> str | None:
-    dotnet = shutil.which("dotnet")
+def find_dotnet() -> str | None:
+    """dotnet from the absolute folders of PATH.
+
+    Not shutil.which: on Windows it looks in the current folder first, which is
+    often the analyzed repository.
+    """
+    name = "dotnet.exe" if os.name == "nt" else "dotnet"
+    for folder in os.get_exec_path():
+        candidate = Path(folder) / name
+        if candidate.is_absolute() and candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
+@contextmanager
+def neutral_folder(sdk: dict[str, object]) -> Iterator[str]:
+    """A temporary folder to run dotnet in, asking for the same SDK version.
+
+    Run from the repository, dotnet reads its global.json, whose `sdk.paths` can
+    name an SDK stored in the repository: its code would run. The file written
+    here holds the version settings only, and hides any global.json above.
+    """
+    kept: dict[str, object] = {}
+    for key, kind in (("version", str), ("rollForward", str), ("allowPrerelease", bool)):
+        if isinstance(sdk.get(key), kind):
+            kept[key] = sdk[key]
+    with tempfile.TemporaryDirectory(prefix="detect-target-", ignore_cleanup_errors=True) as folder:
+        Path(folder, "global.json").write_text(json.dumps({"sdk": kept}), encoding="utf-8")
+        yield folder
+
+
+def probe_sdk(sdk: dict[str, object]) -> str | None:
+    dotnet = find_dotnet()
     if dotnet is None:
         return None
     try:
-        result = subprocess.run(
-            [dotnet, "--version"], cwd=cwd, capture_output=True, text=True, timeout=20
-        )
+        with neutral_folder(sdk) as folder:
+            result = subprocess.run(
+                [dotnet, "--version"], cwd=folder, capture_output=True, text=True, timeout=20
+            )
     except (OSError, subprocess.SubprocessError):
         return None
     version = result.stdout.strip()
@@ -382,21 +422,29 @@ def lang_notes(tfms: list[str], lang: Prop | None, pinned: int | None) -> list[s
     return notes
 
 
-def evaluate_project(project: Path, tfms: list[str]) -> dict[str, dict[str, str]]:
-    """Ask MSBuild for the evaluated values, per target framework."""
-    dotnet = shutil.which("dotnet")
+def evaluate_project(
+    project: Path, tfms: list[str], sdk: dict[str, object]
+) -> dict[str, dict[str, str]]:
+    """Ask MSBuild for the evaluated values, per target framework.
+
+    -noAutoResponse: a Directory.Build.rsp of the repository could add any MSBuild
+    option, such as a target to run.
+    """
+    dotnet = find_dotnet()
     if dotnet is None:
         return {}
     names = ["LangVersion", "TargetFrameworkIdentifier", "TargetFrameworkVersion", "Nullable"]
     results: dict[str, dict[str, str]] = {}
     for tfm in tfms or [""]:
-        command = [dotnet, "msbuild", str(project), *(f"-getProperty:{n}" for n in names)]
+        command = [dotnet, "msbuild", str(project), "-noAutoResponse"]
+        command.extend(f"-getProperty:{n}" for n in names)
         if tfm and len(tfms) > 1:
             command.append(f"-p:TargetFramework={tfm}")
         try:
-            run = subprocess.run(
-                command, cwd=project.parent, capture_output=True, text=True, timeout=120
-            )
+            with neutral_folder(sdk) as folder:
+                run = subprocess.run(
+                    command, cwd=folder, capture_output=True, text=True, timeout=120
+                )
             values = json.loads(run.stdout).get("Properties", {})
         except (OSError, subprocess.SubprocessError, json.JSONDecodeError, AttributeError):
             continue
@@ -422,7 +470,11 @@ def package_versions(central: Path | None, props: dict[str, Prop]) -> dict[str, 
 
 
 def analyze_project(
-    project: Path, sdk: int | None, pinned: int | None = None, evaluate: bool = False
+    project: Path,
+    sdk: int | None,
+    pinned: int | None = None,
+    evaluate: bool = False,
+    sdk_block: dict[str, object] | None = None,
 ) -> ProjectReport:
     props: dict[str, Prop] = {}
     notes: list[str] = []
@@ -461,8 +513,10 @@ def analyze_project(
     notes.extend(lang_notes(tfms, lang, pinned))
     preview = bool(lang and lang.value.lower() == "preview")
 
-    if evaluate:
-        evaluated = evaluate_project(project, tfms)
+    if evaluate and (sdk_block or {}).get("paths"):
+        notes.append("not evaluated: global.json sets sdk.paths, and that SDK is not run")
+    elif evaluate:
+        evaluated = evaluate_project(project, tfms, sdk_block or {})
         for tfm, values in evaluated.items():
             if values.get("LangVersion"):
                 lang_by_tfm[tfm or (tfms[0] if tfms else "?")] = values["LangVersion"]
@@ -470,6 +524,8 @@ def analyze_project(
             preview = preview or values.get("LangVersion", "").lower() == "preview"
         if not evaluated:
             notes.append("MSBuild evaluation failed or dotnet is not installed")
+        if find_upward(project.parent, "Directory.Build.rsp"):
+            notes.append("Directory.Build.rsp found: its options were not applied")
 
     # Central Package Management may be enabled in Directory.Packages.props itself.
     central = find_upward(project.parent, "Directory.Packages.props")
@@ -553,9 +609,12 @@ def collect(target: Path, probe: bool, evaluate: bool = False) -> dict[str, obje
     target = target.resolve()
     base = target if target.is_dir() else target.parent
     global_path, global_json = read_global_json(base)
-    sdk_block = global_json.get("sdk") if isinstance(global_json.get("sdk"), dict) else {}
-    pinned = sdk_block.get("version") if isinstance(sdk_block, dict) else None
-    resolved = probe_sdk(base) if probe else None
+    raw_sdk = global_json.get("sdk")
+    sdk_block: dict[str, object] = raw_sdk if isinstance(raw_sdk, dict) else {}
+    pinned = sdk_block.get("version")
+    paths = sdk_block.get("paths")
+    # With sdk.paths, the SDK installed on the machine may not be the one in use.
+    resolved = probe_sdk(sdk_block) if probe and not paths else None
     sdk = sdk_major(resolved) or sdk_major(str(pinned) if pinned else None)
 
     file_apps: list[dict[str, object]] = []
@@ -576,17 +635,16 @@ def collect(target: Path, probe: bool, evaluate: bool = False) -> dict[str, obje
         projects = iter_projects(base)
 
     pinned_major = sdk_major(str(pinned) if pinned else None)
-    reports = [analyze_project(p, sdk, pinned_major, evaluate) for p in projects]
+    reports = [analyze_project(p, sdk, pinned_major, evaluate, sdk_block) for p in projects]
     all_tfms = sorted({t for r in reports for t in r.target_frameworks})
     return {
         "root": base.as_posix(),
         "sdk": {
             "global_json": global_path.as_posix() if global_path else None,
             "pinned": pinned,
-            "roll_forward": sdk_block.get("rollForward") if isinstance(sdk_block, dict) else None,
-            "allow_prerelease": sdk_block.get("allowPrerelease")
-            if isinstance(sdk_block, dict)
-            else None,
+            "roll_forward": sdk_block.get("rollForward"),
+            "allow_prerelease": sdk_block.get("allowPrerelease"),
+            "paths": paths,
             "test_runner": (global_json.get("test") or {}).get("runner")
             if isinstance(global_json.get("test"), dict)
             else None,
@@ -610,6 +668,8 @@ def render(data: dict[str, object]) -> str:
         + (f", rollForward {sdk['roll_forward']}" if sdk.get("roll_forward") else "")
         + (f", test runner {sdk['test_runner']}" if sdk.get("test_runner") else "")
     )
+    if sdk.get("paths"):
+        out.append(f"SDK folders set by global.json (sdk.paths), not run: {sdk['paths']}")
     if sdk.get("max_lang_version"):
         out.append(f"Newest C# version this SDK compiles: {sdk['max_lang_version']}")
     tfms = data["target_frameworks"]
@@ -658,7 +718,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
     parser.add_argument("--no-sdk-probe", action="store_true", help="do not run 'dotnet --version'")
     parser.add_argument(
-        "--evaluate", action="store_true", help="confirm values with 'dotnet msbuild -getProperty'"
+        "--evaluate",
+        action="store_true",
+        help="confirm values with 'dotnet msbuild -getProperty' (trusted repositories only)",
     )
     args = parser.parse_args(argv)
     if not args.path.exists():

@@ -39,6 +39,7 @@ import argparse
 import datetime as dt
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -77,9 +78,26 @@ class Report:
         self.findings.append(Finding(area, check, status, detail))
 
 
+def find_tool(name: str) -> str | None:
+    """The path of a program, looked up in the absolute folders of PATH only.
+
+    By name, Windows looks in the current folder first, which is often the
+    repository being analyzed: a program stored there must never run.
+    """
+    file = f"{name}.exe" if os.name == "nt" else name
+    for folder in os.get_exec_path():
+        candidate = Path(folder) / file
+        if candidate.is_absolute() and candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
 def run_gh(args: list[str]) -> tuple[int, str, str]:
+    gh = find_tool("gh")
+    if gh is None:
+        return 127, "", "gh is not installed"
     try:
-        done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=TIMEOUT)
+        done = subprocess.run([gh, *args], capture_output=True, text=True, timeout=TIMEOUT)
     except (OSError, subprocess.SubprocessError) as exc:
         return 127, "", str(exc)
     return done.returncode, done.stdout, done.stderr

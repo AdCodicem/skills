@@ -8,6 +8,17 @@
   "description": "AdCodicem's personal Claude Code plugins: skills, subagents, hooks and MCP servers.",
   "plugins": [
     {
+      "name": "azure",
+      "source": "./plugins/azure",
+      "description": "Write, deploy and troubleshoot Azure infrastructure in Bicep, with pre-deployment checks and a catalog of known traps.",
+      "category": "development",
+      "tags": [
+        "azure",
+        "bicep",
+        "infrastructure"
+      ]
+    },
+    {
       "name": "dotnet",
       "source": "./plugins/dotnet",
       "description": "Skills for .NET development: modern C# 14/15 and .NET 10/11 (runtime, ASP.NET Core, EF Core, SDK) for writing, reviewing, modernizing and upgrading code.",
@@ -23,7 +34,7 @@
     {
       "name": "repo",
       "source": "./plugins/repo",
-      "description": "Scaffold or audit a GitHub repository to a current, secure standard: a language-agnostic core with .NET, Node, React, Python, Bicep, Pulumi and Cloudflare modules, adapted to the project, its profile and its GitHub plan.",
+      "description": "Scaffold or audit a GitHub repository to a current, secure standard: a language-agnostic core with .NET, Node, React, Python, Bicep, Pulumi and Cloudflare modules, adapted to the project, its profile and its GitHub plan. Writes, audits and organizes documentation with Diátaxis.",
       "category": "development",
       "tags": [
         "git",
@@ -32,7 +43,9 @@
         "ci-cd",
         "release",
         "security",
-        "iac"
+        "iac",
+        "documentation",
+        "diataxis"
       ]
     },
     {

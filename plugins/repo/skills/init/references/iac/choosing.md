@@ -58,7 +58,9 @@ Then read [bicep.md](bicep.md) or [pulumi.md](pulumi.md), and
   repository, but the summary is enough.
 - **No stored cloud secret**: Azure through OIDC federated credentials, one
   per GitHub environment (subject `repo:{{owner}}/{{repo}}:environment:<name>`)
-  plus one for pull requests (`repo:{{owner}}/{{repo}}:pull_request`). The
+  plus one for pull requests (`repo:{{owner}}/{{repo}}:pull_request`), or their
+  immutable form `repo:{{owner}}@<owner id>/{{repo}}@<repo id>:...` for a
+  repository created after 2026-07-15 ([deploy/azure](../deploy/azure.md#sign-in)). The
   only stored secret is Cloudflare's API token, in the environments that
   deploy to Cloudflare.
 - The environment holds the identifiers (`AZURE_CLIENT_ID`,
