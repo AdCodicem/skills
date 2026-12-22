@@ -61,7 +61,8 @@ docs/                             Conventions, testing, releasing, decision reco
 
 ```bash
 pip install -r requirements-dev.txt
-python scripts/check.py                  # everything CI runs
+python scripts/check.py                  # the main CI checks
+pre-commit run --all-files               # the hooks CI also runs
 claude --plugin-dir plugins/dotnet       # try a plugin without installing it
 ```
 

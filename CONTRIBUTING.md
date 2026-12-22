@@ -35,7 +35,8 @@ pre-commit install                 # or: prek install
 ## Build and test
 
 ```bash
-python scripts/check.py            # everything CI runs
+python scripts/check.py            # the main CI checks
+pre-commit run --all-files         # the hooks CI also runs
 python scripts/lint_skills.py      # repository conventions only
 python -m pytest -q                # tests
 claude --plugin-dir plugins/<plugin>   # try a plugin without installing it
@@ -98,7 +99,9 @@ exempt; merges made in GitHub's interface are signed off by GitHub.
 1. Branch from `main`.
 2. Keep each pull request to one logical change.
 3. Add or update tests and eval cases for every behavior change.
-4. Run `python scripts/check.py` before pushing; CI runs it too.
+4. Run `python scripts/check.py` and `pre-commit run --all-files` before
+   pushing. CI runs the same checks, and adds actionlint, zizmor, CodeQL, the
+   dependency review and the sign-off check.
 5. Fill in the pull request template.
 
 ## Code style

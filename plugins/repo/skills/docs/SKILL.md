@@ -89,8 +89,10 @@ which goal comes first when several are possible.
 
 ### 3b. Audit
 
-Follow [references/audit.md](references/audit.md): read the pages (the hints say
-where to look first), judge each one against its type's rules with a quote as
+Read [references/types.md](references/types.md) **before the pages**: it holds
+the rules an audit applies. Then follow
+[references/audit.md](references/audit.md): read the pages (the hints say where
+to look first), judge each one against its type's rules with a quote as
 evidence, then list the needs no page meets. Report, with the three changes
 that help readers most at the top. An audit writes nothing.
 

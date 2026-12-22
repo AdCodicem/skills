@@ -1,10 +1,10 @@
-# 6. A language-agnostic repository standard in its own plugin
+# 7. A language-agnostic repository standard in its own plugin
 
 Date: 2026-11-25
 
 ## Status
 
-Accepted
+Accepted. Numbered 6 until 2026-12-22, when two records shared that number.
 
 ## Context
 
