@@ -30,8 +30,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
-import shutil
 import subprocess
 import sys
 import tomllib
@@ -393,12 +393,29 @@ def detect_dependencies(root: Path) -> dict:
     return bots
 
 
+def find_tool(name: str) -> str | None:
+    """The path of a program, looked up in the absolute folders of PATH only.
+
+    By name, Windows looks in the current folder first, which is often the
+    repository being analyzed: a program stored there must never run.
+    """
+    file = f"{name}.exe" if os.name == "nt" else name
+    for folder in os.get_exec_path():
+        candidate = Path(folder) / file
+        if candidate.is_absolute() and candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
 def run_command(command: list[str]) -> str | None:
     """Run a command; return its stdout, or None when it is missing or fails."""
-    if not shutil.which(command[0]):
+    tool = find_tool(command[0])
+    if tool is None:
         return None
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=TIMEOUT)
+        result = subprocess.run(
+            [tool, *command[1:]], capture_output=True, text=True, timeout=TIMEOUT
+        )
     except (OSError, subprocess.SubprocessError):
         return None
     return result.stdout if result.returncode == 0 else None
