@@ -26,7 +26,7 @@ Third-party marketplaces do not auto-update by default. Turn it on under
 
 | Plugin | Skills | Surfaces | Description |
 | --- | --- | --- | --- |
-| [repo](plugins/repo) | `/repo:init` | Claude Code, claude.ai | Scaffold or audit a GitHub repository in any language: CI, releases, dependency updates, security, documentation, infrastructure |
+| [repo](plugins/repo) | `/repo:init`, `/repo:docs`, `/repo:compliance` | Claude Code, claude.ai (except `/repo:compliance`) | Scaffold or audit a GitHub repository in any language: CI, releases, dependency updates, security, infrastructure; write and organize its documentation with Diátaxis; check its OpenSSF claims |
 | [dotnet](plugins/dotnet) | `/dotnet:solution`, `/dotnet:csharp`, `/dotnet:runtime-libraries`, `/dotnet:aspnetcore`, `/dotnet:fastendpoints`, `/dotnet:efcore`, `/dotnet:tooling`, `/dotnet:testing`, `/dotnet:value-objects`, `/dotnet:aspire`, `/dotnet:migrate` | Claude Code | Write, review, modernize and upgrade code with C# 14/15 and .NET 10/11 |
 | [azure](plugins/azure) | `/azure:bicep` | Claude Code, claude.ai | Write, deploy and troubleshoot Azure infrastructure in Bicep: pre-deployment checklist, per-service patterns, catalog of deployment traps |
 | [security](plugins/security) | `/security:harden` | Claude Code, claude.ai | Audit and harden an application and its runtime against OWASP ASVS 5.0, the Top 10:2025, the API Security Top 10 and CIS benchmarks, with a .NET module |

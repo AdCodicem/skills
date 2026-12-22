@@ -22,7 +22,7 @@
 
 ## Documentation
 
-{{Link to the documentation site, or to docs/ when there is none.}}
+{{Link to the documentation site, or to docs/ when there is none. When it has several pages, one link per need that is covered: learn (tutorials), do (how-to guides), look up (reference), understand (concepts).}}
 
 ## Versioning
 
