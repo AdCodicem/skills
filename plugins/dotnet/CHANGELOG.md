@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.1](https://github.com/AdCodicem/skills/compare/dotnet-v2.3.0...dotnet-v2.3.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **dotnet:** never run code of the analyzed repository to detect its target ([#80](https://github.com/AdCodicem/skills/issues/80)) ([0acc571](https://github.com/AdCodicem/skills/commit/0acc5712ab24aa4657829d3955022e463e465299))
+
 ## [2.3.0](https://github.com/AdCodicem/skills/compare/dotnet-v2.2.0...dotnet-v2.3.0) (2026-11-30)
 
 
