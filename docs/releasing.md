@@ -11,6 +11,9 @@ There is nothing to run by hand.
    per plugin with changes, for example `chore(main): release dotnet 1.1.0`. It
    bumps `version` in `plugins/<plugin>/.claude-plugin/plugin.json` and updates
    `plugins/<plugin>/CHANGELOG.md`.
+   All release PRs share `.release-please-manifest.json`: `always-update`
+   regenerates each of them on every push, so merging one does not leave the
+   others in conflict.
 3. Merging a release PR tags `<plugin>-v<version>` (for example `dotnet-v1.1.0`)
    and creates the GitHub release as a draft.
 4. The `pack` job packages the plugin's portable skills into
