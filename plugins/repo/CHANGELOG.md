@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.8.0](https://github.com/AdCodicem/skills/compare/repo-v0.7.1...repo-v0.8.0) (2026-12-22)
+
+
+### Features
+
+* **azure:** add the azure plugin and its bicep skill ([#69](https://github.com/AdCodicem/skills/issues/69)) ([80f97db](https://github.com/AdCodicem/skills/commit/80f97db887727a24cab1fa3a4d8a802ee2c4e0e1))
+* **repo:** add the docs skill for Diátaxis documentation ([#77](https://github.com/AdCodicem/skills/issues/77)) ([91bcde6](https://github.com/AdCodicem/skills/commit/91bcde68f5bdf50f39066a9fd024f15b0cdc0d99))
+* **repo:** pre-commit for workflows and cloud sessions, pr-title apart ([#72](https://github.com/AdCodicem/skills/issues/72)) ([56c3c74](https://github.com/AdCodicem/skills/commit/56c3c741eaae15a55c721e2d2af4201c23ef8291))
+* **repo:** spare the Actions minutes of private repositories and allow a public Renovate runner ([#71](https://github.com/AdCodicem/skills/issues/71)) ([d7bb65a](https://github.com/AdCodicem/skills/commit/d7bb65a0b33b1e82285d60b22122bc35f8c6bad3))
+
+
+### Bug Fixes
+
+* correct the documentation and have the docs audit read the type rules ([#78](https://github.com/AdCodicem/skills/issues/78)) ([8164463](https://github.com/AdCodicem/skills/commit/81644634478008f2fde785c91258003b62a8be3b))
+* **repo:** never run a gh or git stored in the repository ([#81](https://github.com/AdCodicem/skills/issues/81)) ([cb297a9](https://github.com/AdCodicem/skills/commit/cb297a9afb57ba0260b8e40cf26d248bf8c203f6))
+
+
+### Documentation
+
+* **repo:** update Azure knowledge of the init skill ([#67](https://github.com/AdCodicem/skills/issues/67)) ([69df544](https://github.com/AdCodicem/skills/commit/69df54415498409bd13449a19a2cee721e75eee4))
+
 ## [0.7.1](https://github.com/AdCodicem/skills/compare/repo-v0.7.0...repo-v0.7.1) (2026-11-30)
 
 
