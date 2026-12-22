@@ -41,7 +41,6 @@ import datetime as dt
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import urllib.parse
@@ -159,9 +158,23 @@ def fetch_json(url: str) -> object:
         return json.loads(response.read())
 
 
+def find_tool(name: str) -> str | None:
+    """The path of a program, looked up in the absolute folders of PATH only.
+
+    By name, Windows looks in the current folder first, which is often the
+    repository being analyzed: a program stored there must never run.
+    """
+    file = f"{name}.exe" if os.name == "nt" else name
+    for folder in os.get_exec_path():
+        candidate = Path(folder) / file
+        if candidate.is_absolute() and candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
 def git_tags(repo: str) -> dict[str, str]:
     """Tag -> commit SHA, peeled for annotated tags, from `git ls-remote`."""
-    git = shutil.which("git")
+    git = find_tool("git")
     if not git:
         raise OSError("git is not installed")
     result = subprocess.run(

@@ -3,6 +3,11 @@
 What every repository documents, and, at the complete tier, the documentation
 site.
 
+This skill installs the files and the site. **What the pages say and how they
+are organized belongs to the `docs` skill** (`/repo:docs`; `repo-docs` on
+claude.ai): use it to write, audit or restructure pages. When it is not
+installed, say so and apply the rules below.
+
 ## Every tier
 
 - **README.md** (`templates/core/README.md`), written for the project, never
@@ -17,6 +22,21 @@ site.
   PyPI long description). Changing it is a `docs(readme)` commit, which
   releases a patch.
 - `CHANGELOG.md`, written by semantic-release only.
+- **[Diátaxis](https://diataxis.fr/) wherever there are pages**, a site or
+  plain Markdown in `docs/`: one type per page, in the folder of its type.
+
+  | Folder | Type | Holds |
+  | --- | --- | --- |
+  | `tutorials/` | Tutorial | A lesson with one path that succeeds |
+  | `guides/` | How-to guide | The steps to one goal, titled "How to ..." |
+  | `reference/` | Reference | Facts to look up, the generated API under `reference/api/` |
+  | `concepts/` | Explanation | Why and how things fit together |
+
+  A folder is created **with its first page**, never empty. A page that mixes
+  types is split, and the parts link to each other. An existing repository
+  keeps its own section names.
+- README, CONTRIBUTING, ARCHITECTURE and the decision records keep their place
+  and format; each of their sections serves one of those needs.
 
 ## Standard tier: decisions
 
@@ -36,11 +56,11 @@ superseded by a new record, never edited.
   `docusaurus.config.ts`, so generated `.md` pages are read as CommonMark
   rather than MDX (generated API references contain braces and HTML entities
   that MDX rejects).
-- **[Diátaxis](https://diataxis.fr/)**: four sections under
-  `docs/website/docs/`, one mode per page: `tutorials/`, `guides/` (how-to),
-  `reference/` (with the generated API under `reference/api/`), `concepts/`
-  (explanation). A page that mixes modes is split, and the parts link to each
-  other.
+- **Sections**: those of the table above, under `docs/website/docs/`. The site
+  starts with a landing page (`index.md`, `slug: /`), the generated reference
+  and the pages that exist; remove the example pages of the generator. Each
+  section has a `_category_.json` with its label ("How-to guides" for `guides/`)
+  and position.
 - **The API reference is generated**, never written by hand, by the module of
   each ecosystem present, as Markdown into `docs/website/docs/reference/api/`
   (ignored by git): DocFX for .NET, TypeDoc with `typedoc-plugin-markdown` for
@@ -62,6 +82,8 @@ superseded by a new record, never edited.
 
 ## Audit checklist
 
+- Each page has one Diátaxis type and lives in its folder; no empty section.
+  Beyond a few pages, propose the audit of the `docs` skill.
 - The README's quick start works as written.
 - No hand-written API reference.
 - Every documentation page builds in CI.

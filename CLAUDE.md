@@ -70,7 +70,8 @@ same pull request:
 ```bash
 pip install -r requirements-dev.txt
 pre-commit install                            # once per clone; CI runs every hook
-python scripts/check.py                       # all checks, as in CI
+python scripts/check.py                       # the main CI checks
+pre-commit run --all-files                    # the hooks CI also runs
 python scripts/lint_skills.py                 # conventions only
 python -m pytest -q                           # tests
 python scripts/package_skills.py --out dist   # build claude.ai / API zips

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -252,3 +253,101 @@ def test_evaluate_uses_msbuild(tmp_path: Path) -> None:
         pytest.skip("installed SDK cannot evaluate net10.0")
     assert report["lang_version"]["net8.0"] == "12.0"
     assert report["lang_version"]["net10.0"] == "14.0"
+
+
+# -- Running dotnet on a repository that is not trusted -----------------------
+
+
+class FakeDotnet:
+    """Stands for subprocess.run: records each command and the folder it runs in."""
+
+    def __init__(self, stdout: str) -> None:
+        self.stdout = stdout
+        self.calls: list[tuple[list[str], Path, dict[str, object]]] = []
+
+    def __call__(self, command: list[str], cwd: str, **_: object) -> subprocess.CompletedProcess:
+        folder = Path(cwd)
+        settings = json.loads((folder / "global.json").read_text(encoding="utf-8"))
+        self.calls.append((command, folder, settings))
+        return subprocess.CompletedProcess(command, 0, self.stdout, "")
+
+
+def fake_dotnet(monkeypatch: pytest.MonkeyPatch, stdout: str) -> FakeDotnet:
+    fake = FakeDotnet(stdout)
+    monkeypatch.setattr(dt, "find_dotnet", lambda: "dotnet")
+    monkeypatch.setattr(dt.subprocess, "run", fake)
+    return fake
+
+
+def test_probe_runs_outside_the_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = fake_dotnet(monkeypatch, "11.0.101\n")
+    make_solution(tmp_path)
+    data = dt.collect(tmp_path, probe=True)
+    assert data["sdk"]["resolved"] == "11.0.101"
+    [(_, folder, settings)] = fake.calls
+    assert not folder.is_relative_to(tmp_path)
+    assert not folder.exists()
+    assert settings == {"sdk": {"version": "10.0.100", "rollForward": "latestFeature"}}
+
+
+def test_sdk_of_the_repository_is_reported_not_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake = fake_dotnet(monkeypatch, "99.0.0\n")
+    write(tmp_path / "global.json", '{"sdk": {"version": "11.0.100", "paths": ["./local"]}}')
+    write(tmp_path / "A.csproj", '<Project Sdk="Microsoft.NET.Sdk" />')
+    data = dt.collect(tmp_path, probe=True, evaluate=True)
+    assert fake.calls == []
+    assert data["sdk"]["resolved"] is None
+    assert data["sdk"]["max_lang_version"] == "15"
+    assert any("sdk.paths" in note for note in data["projects"][0]["notes"])
+    assert "./local" in dt.render(data)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"sdk": {"paths": ["./local"]}, "sdk": {"version": "11.0.100"}}',
+        '{"sdk": {"version": "11.0.100", "paths": ["./local"],}}',
+        '{"sdk": {"version": "11.0.100", "Paths": ["./local"]}}',
+    ],
+)
+def test_paths_hidden_from_the_parser_never_reach_dotnet(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, text: str
+) -> None:
+    fake = fake_dotnet(monkeypatch, "11.0.101\n")
+    write(tmp_path / "global.json", text)
+    dt.collect(tmp_path, probe=True)
+    [(_, folder, settings)] = fake.calls
+    assert not folder.is_relative_to(tmp_path)
+    assert "local" not in json.dumps(settings)
+
+
+def test_evaluation_ignores_response_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = fake_dotnet(monkeypatch, '{"Properties": {"LangVersion": "14.0"}}')
+    write(tmp_path / "Directory.Build.rsp", "-t:Anything")
+    project = write(
+        tmp_path / "src" / "A.csproj",
+        '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>'
+        "<TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>",
+    )
+    data = dt.collect(tmp_path, probe=False, evaluate=True)
+    [(command, folder, _)] = fake.calls
+    assert command[:4] == ["dotnet", "msbuild", str(project.resolve()), "-noAutoResponse"]
+    assert not folder.is_relative_to(tmp_path)
+    report = data["projects"][0]
+    assert report["lang_version"] == {"net10.0": "14.0"}
+    assert any("Directory.Build.rsp" in note for note in report["notes"])
+
+
+def test_dotnet_is_never_taken_from_the_current_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    name = "dotnet.exe" if os.name == "nt" else "dotnet"
+    for folder in ("repo", "installed"):
+        write(tmp_path / folder / name, "").chmod(0o755)
+    monkeypatch.chdir(tmp_path / "repo")
+    monkeypatch.setenv("PATH", os.pathsep.join([".", ""]))
+    assert dt.find_dotnet() is None
+    monkeypatch.setenv("PATH", os.pathsep.join([".", str(tmp_path / "installed")]))
+    assert dt.find_dotnet() == str(tmp_path / "installed" / name)

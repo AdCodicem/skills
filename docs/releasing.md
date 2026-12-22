@@ -11,6 +11,9 @@ There is nothing to run by hand.
    per plugin with changes, for example `chore(main): release dotnet 1.1.0`. It
    bumps `version` in `plugins/<plugin>/.claude-plugin/plugin.json` and updates
    `plugins/<plugin>/CHANGELOG.md`.
+   All release PRs share `.release-please-manifest.json`: `always-update`
+   regenerates each of them on every push, so merging one does not leave the
+   others in conflict.
 3. Merging a release PR tags `<plugin>-v<version>` (for example `dotnet-v1.1.0`)
    and creates the GitHub release as a draft.
 4. The `pack` job packages the plugin's portable skills into
@@ -38,13 +41,10 @@ version in `plugin.json` is what Claude Code compares.
 Evals are recommended before merging a release PR that changes skills, but not
 required: see [testing](testing.md).
 
-## Bumps
+## Versions
 
-| Commit | 0.x plugin | 1.x+ plugin |
-| --- | --- | --- |
-| `fix:` | patch | patch |
-| `feat:` | minor | minor |
-| `feat!:` or `BREAKING CHANGE:` | minor | major |
+What each commit type releases is in
+[CONTRIBUTING](../CONTRIBUTING.md#pull-request-titles-conventional-commits).
 
 New plugins start at 0.1.0; `dotnet` starts at 1.0.0. To force a version, add
 `"release-as": "x.y.z"` to the package in `release-please-config.json`, then
@@ -52,31 +52,4 @@ remove it after the release.
 
 ## One-time GitHub setup
 
-These settings cannot be committed:
-
-- **General > Pull Requests**: squash merging only, with the pull request
-  title as the commit; auto-merge allowed; head branches deleted after merge.
-- **Rules > Rulesets**: `main` (everyone: no deletion, no force push, linear
-  history, pull requests only, squash only, required checks `gate`,
-  `pr-title`, `workflows`, `pre-commit`) and `main-human-gates` (the same
-  checks plus `CodeQL`, with the branch up to date; the Renovate App and the
-  release App are exempt).
-- **Security**: private vulnerability reporting, secret scanning and push
-  protection, Dependabot alerts on (Dependabot updates off: Renovate opens
-  update PRs); CodeQL default setup off (`codeql.yml` is the advanced setup).
-- **Actions > General**: workflow token read-only by default; actions must be
-  pinned to a full-length commit SHA.
-
-And what only the maintainer can create:
-
-- **Release GitHub App** (once per account): permissions Contents, Pull
-  requests and Issues read and write, no webhook, installed on this
-  repository. Put its client ID in the `RELEASE_APP_CLIENT_ID` variable and its
-  private key in the `RELEASE_APP_PRIVATE_KEY` secret of the
-  `release-please` environment (deployment branch `main`, no reviewer). Its
-  token makes GitHub run CI on release PRs, which `GITHUB_TOKEN` cannot.
-- **`release` environment**: required reviewer the maintainer, deployment
-  branch `main`, secret `ANTHROPIC_API_KEY` (optional: enables the automatic
-  upload of `api` skills).
-- **Immutable releases** stay enabled; the workflow publishes each release
-  only after attaching its files.
+See [How to set up GitHub for releases](release-setup.md).

@@ -22,6 +22,11 @@ against Microsoft Learn on 2026-12-12.
 | --- | --- | --- | --- |
 | Skill | `/azure:bicep` | Claude Code, claude.ai | Write, review, deploy and troubleshoot Bicep: checklist, service references (Static Web Apps, DNS, Azure SQL, Container Apps, App Service, Key Vault, budgets, Log Analytics), identities and RBAC, deployment stacks, traps |
 
+On claude.ai the skill is named `azure-bicep`: download `azure-bicep.zip` from
+the latest
+[`azure-v*` release](https://github.com/AdCodicem/skills/releases?q=azure-v&expanded=true)
+and upload it under Customize > Skills.
+
 ## Usage
 
 - "Add an Azure SQL database to the infra": runs the checklist for the new

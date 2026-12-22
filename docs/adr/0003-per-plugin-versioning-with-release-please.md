@@ -4,7 +4,8 @@ Date: 2026-11-22
 
 ## Status
 
-Accepted
+Accepted. Consequences amended by
+[ADR 6](0006-renovate-and-approved-publishing.md) (the release token).
 
 ## Context
 

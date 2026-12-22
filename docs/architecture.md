@@ -8,7 +8,7 @@ The reasons behind the shape are in the [decision records](adr).
 | Asset | Where users get it | Contains |
 | --- | --- | --- |
 | The `adcodicem` marketplace | `/plugin marketplace add AdCodicem/skills` (Claude Code reads the Git repository over HTTPS) | `.claude-plugin/marketplace.json` and each plugin folder under `plugins/` |
-| Plugins (`dotnet`, `repo`) | `/plugin install <plugin>@adcodicem` | Skills (`SKILL.md`, `references/`, `scripts/`, `templates/`), subagents (`agents/`), hooks (`hooks/hooks.json` and their Python scripts) |
+| Plugins (`azure`, `dotnet`, `repo`, `security`) | `/plugin install <plugin>@adcodicem` | Skills (`SKILL.md`, `references/`, `scripts/`, `templates/`), subagents (`agents/`), hooks (`hooks/hooks.json` and their Python scripts) |
 | Skill zips | GitHub releases (`<plugin>-v<version>`), uploaded by hand to claude.ai | One portable skill each, with its license and a Sigstore build provenance attestation |
 | API skills | Uploaded to the Claude API (`/v1/skills`) by the release workflow, when `ANTHROPIC_API_KEY` is set | The same files as the zips |
 
@@ -34,7 +34,8 @@ The reasons behind the shape are in the [decision records](adr).
   its skills, agents and hooks and how to invoke them.
 - **Skill scripts**: command-line programs (`python3 scripts/<name>.py
   --help`), documented in their skill. Some call `gh` (GitHub's CLI, with the
-  user's own authentication) or public HTTPS endpoints to read release data;
+  user's own authentication) or public HTTPS endpoints to read release data,
+  `detect_target.py` runs the .NET CLI, others only read the repository's files;
   none sends user data elsewhere.
 - **Claude API skills endpoint** (`/v1/skills`): written to only by
   `scripts/upload_skills.py` in the release workflow.
