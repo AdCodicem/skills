@@ -32,7 +32,7 @@ are out of support. Blazor components are out of scope.
    rules win over the Minimal API ones below for FastEndpoints endpoints.
 3. **Load the reference you need**:
    - [references/aspnetcore-10.md](references/aspnetcore-10.md): validation, SSE, OpenAPI 3.1, passkeys, cookie 401/403, JSON Patch, obsoletions.
-   - [references/aspnetcore-11.md](references/aspnetcore-11.md): automatic CSRF, async validation, unions in JSON, OpenAPI 3.2, SignalR, OpenTelemetry, Kestrel.
+   - [references/aspnetcore-11.md](references/aspnetcore-11.md): automatic CSRF, async validation, unions (business outcomes, JSON 400s), OpenAPI 3.2, SignalR, OpenTelemetry, Kestrel.
    - [references/breaking-changes.md](references/breaking-changes.md): upgrading to 10 and 11.
 4. **When a detail is not covered or looks uncertain**, check Microsoft Learn
    with the `microsoft_docs_search` / `microsoft_docs_fetch` tools if they are
@@ -63,6 +63,7 @@ are out of support. Blazor components are out of scope.
 | Manual `Validator.TryValidateObject` in handlers | `builder.Services.AddValidation();` + DataAnnotations on records | 10 |
 | Sync-only validators calling services with `.Result` | `AsyncValidationAttribute`, `IAsyncValidatableObject` | 11 |
 | `IResult` / `Results.Ok` without types | `TypedResults` with `Results<Ok<T>, NotFound>` return types | 7 (in controllers: 10) |
+| Business union or result object returned as is (always 200) | `switch` over the C# 15 `union` to `Results<Created<T>, ProblemHttpResult>`, one status code per case | 11 |
 | Hand-written `text/event-stream` loop | `TypedResults.ServerSentEvents(asyncEnumerable, eventType: "x")` | 10 |
 | Swashbuckle for document generation | `AddOpenApi()` + `MapOpenApi()`; XML docs via `GenerateDocumentationFile` and method-group handlers | 9 (3.1 in 10, 3.2 in 11) |
 | `.WithOpenApi(op => ...)` | `.WithSummary()`, `.WithDescription()` or `.AddOpenApiOperationTransformer(...)` | 10 |

@@ -21,6 +21,7 @@ use Bash only to run the detection script and read-only commands (`git ls-files`
 2. Read the parts of the plugin references that match the stacks found:
    - C#: `${CLAUDE_PLUGIN_ROOT}/skills/csharp/references/csharp-14.md`,
      `${CLAUDE_PLUGIN_ROOT}/skills/csharp/references/csharp-15.md`,
+     `${CLAUDE_PLUGIN_ROOT}/skills/csharp/references/unions.md`,
      `${CLAUDE_PLUGIN_ROOT}/skills/csharp/references/baseline.md`
    - Libraries: `${CLAUDE_PLUGIN_ROOT}/skills/runtime-libraries/references/libraries.md`,
      `${CLAUDE_PLUGIN_ROOT}/skills/runtime-libraries/references/breaking-changes.md`
@@ -34,7 +35,9 @@ use Bash only to run the detection script and read-only commands (`git ls-files`
    `System.Linq.Async`, `SelectAwait`, `FromSqlRaw(` with `+`, `OwnsOne(`/`OwnsMany(`
    with `ToJson`, `GroupJoin(`, `lock (` on `object`, `Task.WhenAny(` with
    `Task.Delay`, `EndOfStream`, `JsonSerializer.Deserialize` on request or file
-   input, private fields used by a single property, `Find(X509FindType.FindByThumbprint`.
+   input, private fields used by a single property, `Find(X509FindType.FindByThumbprint`,
+   `OneOf<`, `ErrorOr<`, `FluentResults`, `bool IsSuccess`, and business exceptions
+   caught by a caller to choose a message or a status code (candidates for a union).
    Read the surrounding code before reporting: a match is not a finding.
 4. Skip generated code (`obj/`, `*.g.cs`, `*.Designer.cs`, EF migrations).
 

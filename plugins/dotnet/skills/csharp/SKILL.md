@@ -1,6 +1,6 @@
 ---
 name: csharp
-description: 'Write, review and modernize C# code with the C# 14 (.NET 10) and C# 15 (.NET 11) features the project''s target framework supports: the field keyword, extension members and properties, null-conditional assignment, implicit span conversions, collection expression arguments, union types, closed hierarchies, extension indexers, labeled break and continue, plus the C# 12/13 baseline. Use it before writing, editing, refactoring or reviewing any C# code, even a short snippet or a pasted class, so the code matches the C# version of the target framework and avoids upgrade pitfalls; also when asked to modernize C# or use the latest syntax. Example requests: "add a property with validation", "modernize this class", "review this code", "utilise les nouveautés de C# 14", "modernise ce code C#". Not for F#, VB or other languages.'
+description: 'Write, review and modernize C# code with the C# 14 (.NET 10) and C# 15 (.NET 11) features the project''s target framework supports: the field keyword, extension members and properties, null-conditional assignment, implicit span conversions, collection expression arguments, union types (results and expected failures), closed hierarchies, extension indexers, labeled break and continue, plus the C# 12/13 baseline. Use it before writing, editing, refactoring or reviewing any C# code, even a short snippet or a pasted class, so the code matches the C# version of the target framework and avoids upgrade pitfalls; also when asked to modernize C# or use the latest syntax. Example requests: "add a property with validation", "modernize this class", "review this code", "utilise les nouveautés de C# 14", "modernise ce code C#". Not for F#, VB or other languages.'
 metadata:
   surfaces: claude-code
 ---
@@ -45,6 +45,7 @@ the target detection script used by the other skills of this plugin
 3. **Load the reference you need**:
    - [references/csharp-14.md](references/csharp-14.md): every C# 14 feature with rules, pitfalls and breaking changes.
    - [references/csharp-15.md](references/csharp-15.md): every C# 15 feature, including what did *not* ship.
+   - [references/unions.md](references/unions.md): union or `closed`, result types, migration from `OneOf` / `ErrorOr` / `FluentResults`, semantics.
    - [references/baseline.md](references/baseline.md): C# 12 and 13 recap.
 4. **When a detail is not covered or looks uncertain**, check Microsoft Learn
    with the `microsoft_docs_search` / `microsoft_docs_fetch` tools if they are
@@ -65,6 +66,24 @@ the target detection script used by the other skills of this plugin
   comparisons and extension constants are **not** in C# 15. The C# 15 memory
   safety model is **preview**: explain it, never introduce it unasked.
 
+## Outcomes: union first
+
+An operation that can be refused for business reasons its caller must handle
+(out of stock, limit reached, expired) returns its outcome. A lookup whose only
+other answer is "there is none" is not one: return `T?`, on every target, and
+stop here. Otherwise load [references/unions.md](references/unions.md), then:
+
+- **`net11.0`**: return a `union` with **one named case per outcome**, even when
+  you own every case type. No enum, string or shared `Error` case, no `closed`
+  hierarchy, no exception. Exceptions stay for bugs and infrastructure faults.
+- **`net11.0`, existing code**: when you review or modernize it, propose a union
+  in place of `OneOf`, `ErrorOr`, `FluentResults`, a success flag with nullable
+  data, or a tuple. Mention business exceptions that a caller catches, but do
+  not convert them unless asked.
+- **`net10.0` and earlier**: write an abstract record with one sealed record per
+  outcome, then **always add one sentence** to the answer: targeting `net11.0`
+  would allow a union that the compiler checks.
+
 ## Use this, not that
 
 | Instead of | Prefer | C# | When it helps |
@@ -77,8 +96,9 @@ the target detection script used by the other skills of this plugin
 | `(string s, out int r) => ...` | `(s, out r) => ...` | 14 | Delegates with `ref`/`out`/`in`/`scoped` parameters |
 | Binary operator allocating a new big mutable object for `+=` | Instance `void operator +=(T)` and `operator ++()` | 14 | Buffers, tensors, builders. Keep it semantically equal to `+` |
 | `new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ... }` | `[with(StringComparer.OrdinalIgnoreCase), "a", "b"]` | 15 | Comparers and capacity. Concrete types only for dictionaries: `IDictionary`/`IReadOnlyDictionary` targets do not compile |
-| Marker interface + `_ => throw` arm to emulate "one of" | `union Result(Success, Error);` and an exhaustive `switch` with a `null` arm | 15 | Unrelated or foreign case types, result types |
-| `abstract record` base + discard arm | `closed record Shape;` + `sealed` subtypes, exhaustive `switch` without `_` | 15 | Related types you own with shared members |
+| Result class with a success flag, `OneOf` / `ErrorOr` / `FluentResults`, outcome tuple or enum, business exception | `union PlaceOrderResult(Order, OutOfStock, CouponExpired);` and an exhaustive `switch` with a `null` arm | 15 | Every operation with expected failures |
+| Marker interface + `_ => throw` arm to emulate "one of" | `union Payload(Text, Image);` and an exhaustive `switch` with a `null` arm | 15 | Case types with nothing in common, or that you do not own |
+| `abstract record` base + discard arm | `closed record Shape;` + `sealed` subtypes, exhaustive `switch` without `_` | 15 | Kinds of one concept, with shared members or used through the base. Not for outcomes |
 | Extension `ElementAt`-style method | Extension indexer in an `extension` block | 15 | Cheap (O(1)) indexing only |
 | Flag variable or `goto` to leave nested loops | `break outer;` / `continue outer;` | 15 | When extracting a method with `return` is not clearer |
 | `new List<T>()`, `new T[] { ... }`, `Array.Empty<T>()` | Collection expressions `[]`, `[a, b, ..rest]` | 12 | Almost always |
