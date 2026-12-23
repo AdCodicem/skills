@@ -47,47 +47,25 @@ feature-status page "C# 15.0" section):
 
 ## Union types
 
-- **Version / status:** C# 15, GA. **Requires** `System.Runtime.CompilerServices.UnionAttribute` and `IUnion` (in the .NET 11 runtime). The compiler does **not** synthesize them; on older TFMs you'd have to declare them yourself (and C# 15 on older TFMs is unsupported anyway).
-- **What:** `union Name(Case1, Case2, ...)` declares a value that is exactly one of the listed case types (types need not be related). Implicit conversion from each case type; `switch` over a union is exhaustive when every case type is handled.
-- **Before (marker interface / base class, non-exhaustive):**
+- **Version / status:** C# 15, GA. **Requires** `System.Runtime.CompilerServices.UnionAttribute` and `IUnion` (in the .NET 11 runtime): the compiler does not synthesize them, and C# 15 on older TFMs is unsupported.
+- **What:** `union Name(Case1, Case2, ...)` declares a value that is exactly one of the listed case types. Implicit conversion from each case type; `switch` over a union is exhaustive when every case type is handled.
+- **Example:**
 
   ```csharp
-  public interface IPet;
-  public record Cat(string Name) : IPet;
-  public record Dog(string Name) : IPet;
-  string Name(IPet p) => p switch { Cat c => c.Name, Dog d => d.Name, _ => throw new UnreachableException() };
-  ```
+  public union PlaceOrderResult(Order, OutOfStock, CouponExpired);
 
-- **After:**
-
-  ```csharp
-  public record Cat(string Name);
-  public record Dog(string Name);
-  public union Pet(Cat, Dog);
-
-  Pet pet = new Dog("Rex");                 // implicit union conversion
-  string name = pet switch
+  string message = result switch
   {
-      Cat c => c.Name,
-      Dog d => d.Name,
-      null => "none",                       // handles default(Pet); see gotchas
+      Order o => $"Order {o.Id} placed",
+      OutOfStock s => $"Only {s.Available} left",
+      CouponExpired c => $"Coupon {c.Code} expired",
+      null => throw new UnreachableException(),   // default(PlaceOrderResult)
   };
-
-  public union Result<T>(T, Exception);     // generic unions allowed
-  public union IntOrString(int, string);    // value-type cases get boxed
   ```
 
-- **Semantics and gotchas:**
-  - The generated union is a **struct** with one public ctor per case type and an `object? Value` property. Value-type cases are **boxed** (allocation). Write a custom union (any class/struct with `[Union]`, single-parameter public ctors, `object? Value`) plus the optional non-boxing pattern (`HasValue`, `TryGetValue(out T)` per case) to avoid boxing.
-  - `default(Pet)` (default fields, array elements) has `Value == null`; nullable analysis may not warn, and a switch without a `null` arm throws `SwitchExpressionException`. **Prefer a `null` arm over `_`/`var`**: a discard also swallows future case types and kills the "new case not handled" warning.
-  - Type patterns test the **contents**: `pet is Dog`. `pet is Pet` is error CS8121. `{ }` / `var` match the union instance itself; untyped property patterns use the union's own members. Use `pet is not null` for "has a value".
-  - Union bodies may add methods/properties but no instance fields, auto-properties, field-like events, or public single-parameter ctors; extra ctors must chain via `this(...)`.
-  - A user-defined implicit conversion beats the union conversion; ambiguous case types → error.
-  - Union conversions are not allowed in expression trees. No equality/deconstruction is generated (unlike records).
-  - `union` is contextual: a field of a type named `union` (`union F;`) now parses as a union declaration; escape `@union`.
-- **When to use:** Result-or-error returns, message/command dispatch over a closed set, replacing marker interfaces used only for pattern matching, combining types you don't own.
-- **When not:** When cases share behavior/data you want on the base: use a `closed` hierarchy. Hot paths with value-type cases unless you write a non-boxing custom union. Public library APIs where adding a case later is a source-breaking change for every exhaustive `switch` in consumers.
-- **Source:** <https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union> ; spec <https://learn.microsoft.com/dotnet/csharp/language-reference/proposals/csharp-15.0/unions> ; <https://devblogs.microsoft.com/dotnet/csharp-15-union-types/>
+- **When to use:** outcomes of an operation (success or expected failures), replacing hand-written result types and `OneOf` / `ErrorOr` / `FluentResults`, combining types you don't own.
+- **Read [unions.md](unions.md)** before you write, review or migrate to a union: choice against `closed`, result types, migration tables, semantics, pitfalls.
+- **Source:** <https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/union> ; <https://devblogs.microsoft.com/dotnet/csharp-15-union-types/>
 
 ## Closed hierarchies (`closed` classes)
 
@@ -111,7 +89,7 @@ feature-status page "C# 15.0" section):
   ```
 
 - **Rules / gotchas:** `closed` implies `abstract` (can't add `abstract`, `sealed`, `static`). Not transitive: a non-closed subclass can still be derived from in other assemblies; mark intermediates `closed` (or `sealed`) to keep exhaustiveness. Generic subclasses must use all their type parameters in the base type. A closed class with zero subtypes is not exhausted by an empty switch. Subtypes not accessible at the use site (e.g., `protected` nested) prevent exhaustiveness. Classes only: no closed interfaces or enums in C# 15. Adding a subtype or adding `closed` to a published class is a breaking change for consumers. `closed` as a type/alias name is now error CS9380 (`@closed`).
-- **Closed vs union:** closed = inheritance-related types you own, with shared members; union = unrelated or foreign types, no shared base.
+- **Closed vs union:** closed = kinds of one concept, with shared members or used through the base type; union = outcomes of an operation (even when you own every case type), or types with nothing in common. See [unions.md](unions.md).
 - **Source:** <https://learn.microsoft.com/dotnet/csharp/language-reference/proposals/csharp-15.0/closed-hierarchies> ; <https://learn.microsoft.com/dotnet/csharp/whats-new/csharp-15#closed-hierarchies>
 
 ## Extension indexers

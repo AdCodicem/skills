@@ -95,18 +95,40 @@ builder.Services.AddValidation(o => o.LocalizerProvider = (_, f) => f.Create(typ
 - **Status:** GA (11). Remove `ASP0029` suppressions and any polyfill types from `Microsoft.Extensions.Validation.Embedded`.
 - Source: migration guide 10 to 11.
 
-## C# 15 union types in JSON bodies
+## C# 15 union types in endpoints
 
-- **Status:** GA (11). Works in Minimal APIs, MVC, the SignalR JSON protocol, and Blazor interop and state.
+- **Status:** GA (11). Unions work in JSON request and response bodies of Minimal APIs and MVC, the SignalR JSON protocol, and Blazor interop and state.
+- **Not supported:** route, query, header, and form binding; the SignalR MessagePack and Newtonsoft protocols.
+
+**Business outcome: map it, do not return it.** A union returned as is always answers 200, failures included. Switch over it and give each case its status code:
 
 ```csharp
-public union UnionIntString(int, string);
-app.MapGet("/value", () => new UnionIntString(42));
+public static async Task<Results<Created<Order>, ProblemHttpResult>> PlaceAsync(
+    PlaceOrderRequest request, OrderService service, CancellationToken ct) =>
+    await service.PlaceOrderAsync(request.ProductId, request.Quantity, ct) switch
+    {
+        Order o => TypedResults.Created($"/orders/{o.Id}", o),
+        OutOfStock s => TypedResults.Problem(statusCode: 409, title: "Out of stock",
+            extensions: new Dictionary<string, object?> { ["available"] = s.Available }),
+        CouponExpired c => TypedResults.Problem(statusCode: 422, title: $"Coupon {c.Code} expired"),
+        null => throw new UnreachableException(),
+    };
 ```
 
-- **Not supported:** route, query, header, and form binding; the SignalR MessagePack and Newtonsoft protocols.
-- **OpenAPI:** emitted as `anyOf` over case schemas, with no `$type` discriminator. Use a `[JsonUnion]` classifier when cases share a JSON shape. ApiExplorer detects unions through `JsonTypeInfoKind.Union`, so Swashbuckle and NSwag see them too.
-- Source: what's new 11, "C# union types".
+`Results<...>` lists HTTP results for OpenAPI; the union lists business outcomes. Keep both: the service must not know about HTTP.
+
+**Union as a JSON contract**, for a payload that is "one of" by design. The active case is written without a discriminator, so reading it back must be unambiguous:
+
+| Union | What happens | Fix |
+| --- | --- | --- |
+| `union Key(int, string)` | A JSON string gives **400** (`JsonException`, "ambiguous"): the web defaults also read numbers from strings, so both cases match. `42` works, and so does the same union with `JsonSerializerOptions.Default` | `[JsonNumberHandling(JsonNumberHandling.Strict)]` on the union |
+| `union Pet(Dog, Cat)`, several object cases | Every object gives **400** | `[JsonUnion(TypeClassifier = typeof(JsonUnionTypeStructuralClassifier))]`: picks the case from the root property names, and rejects a payload that matches zero or several cases |
+| `union Id(Guid, string)`, or cases with the same properties | The structural classifier cannot tell them apart | A custom `JsonTypeClassifierFactory`, or a different contract |
+
+- **You own the contract and the cases are objects:** prefer a `closed` hierarchy with `[JsonPolymorphic(InferClosedTypePolymorphism = true)]`. It writes a `$type` discriminator that survives property changes.
+- JSON `null` reads as the default union when no case is nullable: reject it in validation.
+- **OpenAPI:** emitted as `anyOf` over case schemas, with no `$type` discriminator. ApiExplorer detects unions through `JsonTypeInfoKind.Union`, so Swashbuckle and NSwag see them too.
+- Source: what's new 11, "C# union types"; [Serialize union types](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/union-types).
 
 ## `[ShortCircuit]` attribute
 

@@ -44,6 +44,7 @@ explicit requests:
 - "Create a new .NET web API solution" or "Mets cette solution .NET à l'état de l'art" (`solution`)
 - "Add a POST endpoint with validation to this API" (`aspnetcore`, `csharp`)
 - "Review this class" or "Modernise ce code C#" (`csharp`)
+- "Replace OneOf with C# 15 unions" (`csharp`)
 - "Add a FastEndpoints endpoint to create an order" or "Migre cette API vers FastEndpoints 9" (`fastendpoints`)
 - "Left join orders and customers in EF" (`efcore`)
 - "Parse this untrusted JSON" or "Hash this password" (`runtime-libraries`)

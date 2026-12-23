@@ -60,6 +60,7 @@ LTS and needs .NET 10; EF Core 11 is STS and needs .NET 11.
 | `OrderByDescending(x).FirstOrDefaultAsync()` for "the max" | `MaxByAsync(x)` / `MinByAsync(x)` | EF 11 |
 | One combined `HasQueryFilter` and `IgnoreQueryFilters()` | Named filters: `HasQueryFilter("SoftDelete", ...)`, `IgnoreQueryFilters(["SoftDelete"])` | EF 10 |
 | `OwnsOne` / `OwnsMany(... ToJson())` for value objects | `ComplexProperty` / `ComplexCollection(..., b => b.ToJson())`, with immutable records; for a single-value type (email, id) wrapped with AdCodicem.ValueObjects, `ConfigureValueObjects` instead (the `value-objects` skill) | EF 10 (collections must be JSON) |
+| A C# 15 `union` property left to conventions (EF Core throws at model building) | Nullable columns with the union ignored, or `HasConversion` to JSON; a `closed` hierarchy when each case is an entity | EF 11, see [ef11.md](references/ef11.md#c-15-unions) |
 | Load, modify, `SaveChanges` for set-based updates | `ExecuteUpdateAsync` / `ExecuteDeleteAsync` | EF 7 |
 | Hand-built `SetPropertyCalls` expression trees | Statement lambda with `if` inside `ExecuteUpdateAsync` | EF 10 |
 | Raw SQL to update a JSON property | `ExecuteUpdateAsync` on a complex type mapped to JSON | EF 10 |

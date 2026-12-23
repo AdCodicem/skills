@@ -75,7 +75,7 @@ for each affected API before deciding it does not apply:
 | Area | Reference |
 | --- | --- |
 | C# 14 (identifiers named `field`, `extension`, `scoped`, `partial`; span overload resolution) | `${CLAUDE_PLUGIN_ROOT}/skills/csharp/references/csharp-14.md` |
-| C# 15 (`union`, `closed`, `with` inside collection expressions, span ref-safety) | `${CLAUDE_PLUGIN_ROOT}/skills/csharp/references/csharp-15.md` |
+| C# 15 (`union`, `closed`, `with` inside collection expressions, span ref-safety) | `${CLAUDE_PLUGIN_ROOT}/skills/csharp/references/csharp-15.md`; result types to unions, after the upgrade: `${CLAUDE_PLUGIN_ROOT}/skills/csharp/references/unions.md` |
 | Runtime and libraries, SYSLIB obsoletions | `${CLAUDE_PLUGIN_ROOT}/skills/runtime-libraries/references/breaking-changes.md` |
 | ASP.NET Core | `${CLAUDE_PLUGIN_ROOT}/skills/aspnetcore/references/breaking-changes.md` |
 | EF Core and its providers | `${CLAUDE_PLUGIN_ROOT}/skills/efcore/references/breaking-changes.md` |

@@ -40,8 +40,10 @@ measurement says it matters. Write C# the target framework supports
   constructors for dependency injection, file-scoped namespaces.
 - Small methods with intention-revealing names; guard clauses over nesting;
   no boolean flags that switch behavior.
-- Exceptions for exceptional cases; expected business failures as results
-  mapped to problem details at the edge.
+- Exceptions for exceptional cases; expected business failures as a C# 15
+  `union` with one named case per outcome (`net11.0`; an abstract record with
+  sealed cases on `net10.0`), mapped to problem details at the edge. No result
+  library in new code. Details: [unions](../../csharp/references/unions.md).
 - Async all the way, a `CancellationToken` on every async public method;
   never `.Result` or `.Wait()`.
 - Comments say why, not what. XML docs on the public API of libraries.
