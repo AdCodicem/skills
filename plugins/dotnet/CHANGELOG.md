@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.0](https://github.com/AdCodicem/skills/compare/dotnet-v2.3.1...dotnet-v2.4.0) (2026-12-23)
+
+
+### Features
+
+* **dotnet:** prefer C# 15 unions for results and expected failures ([#85](https://github.com/AdCodicem/skills/issues/85)) ([98f3a24](https://github.com/AdCodicem/skills/commit/98f3a24181e869756d01b40985b4f10aec633175))
+
 ## [2.3.1](https://github.com/AdCodicem/skills/compare/dotnet-v2.3.0...dotnet-v2.3.1) (2026-12-22)
 
 
